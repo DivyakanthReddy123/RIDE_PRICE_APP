@@ -113,7 +113,7 @@ export const HOME_ADDRESS = "YOUR_HOME_ADDRESS";
 // Case 1: Full ride request (natural language)
 //
 export async function getRideDetailsFromAI(text, apiKey) {
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`;
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
     
     const systemPrompt = `  "instructions": [
         "You are an intelligent assistant for a ride-sharing app. Your task is to parse a user's ride request and return structured data as a JSON object.",
@@ -194,6 +194,7 @@ export async function getRideDetailsFromAI(text, apiKey) {
         body: JSON.stringify(payload)
     });
 
+
     if (!response.ok) throw new Error(`Gemini API request failed (Status: ${response.status})`);
 
     const result = await response.json();
@@ -208,7 +209,7 @@ export async function getRideDetailsFromAI(text, apiKey) {
 // Case 2: Expand short manual names ("triads", "amherst") into official addresses
 //
 export async function expandAddressesWithAI(start, end, apiKey) {
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`;
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
 
     const systemPrompt = `
 You are an assistant that expands short or shorthand location names into official addresses in Buffalo, NY.
