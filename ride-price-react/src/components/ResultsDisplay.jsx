@@ -41,7 +41,9 @@ function ResultsDisplay({ data }) {
                     {/* Travel Time */}
                     <div>
                         <p className="text-sm text-gray-500">Est. Travel Time</p>
-                        <p className="font-semibold text-gray-900">{rideDetails.displayTime}</p>
+                        <p className="font-semibold text-gray-900">
+                            {isManual ? rideDetails.displayTime : `${rideDetails.displayTime} mins`}
+                        </p>
                     </div>
 
                     {/* Total Miles with Home (skip if manual) */}
