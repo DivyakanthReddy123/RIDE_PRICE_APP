@@ -10,6 +10,12 @@ function ResultsDisplay({ data }) {
     // Detect if manual entry
     const isManual = rideDetails.displayTime === "Manual Entry";
 
+    // myGasCost is null when the Distance Matrix lookup for the home legs
+    // fails; fall back to the Start ↔ End estimate instead of crashing.
+    const hasMyGasCost = rideDetails.myGasCost != null;
+    const gasCost = hasMyGasCost ? rideDetails.myGasCost : rideDetails.totalGasCost;
+    const gasCostLabel = hasMyGasCost ? "My Gas Cost" : "Old Gas Cost";
+
     return (
         <>
             <div className="mb-8 p-4 bg-gray-50 rounded-lg">
@@ -71,7 +77,7 @@ function ResultsDisplay({ data }) {
                         <div>
                             <p className="text-sm text-gray-500">My Gas Cost (Home legs included)</p>
                             <p className="font-semibold text-green-700">
-                                ${rideDetails.myGasCost.toFixed(2)}
+                                {hasMyGasCost ? `$${rideDetails.myGasCost.toFixed(2)}` : "Not available"}
                             </p>
                         </div>
                     )}
@@ -84,15 +90,15 @@ function ResultsDisplay({ data }) {
             <h2 className="text-2xl font-bold text-center mb-6">Pricing Options</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
                 {prices.map(option => {
-                    const profit = option.price - rideDetails.myGasCost;
+                    const profit = option.price - gasCost;
                     return (
-                        <PriceCard 
-                            key={option.name} 
-                            {...option} 
-                            profit={profit} 
-                            cost={rideDetails.myGasCost} 
-                            profitLabel="Profit (after My Gas Cost)" 
-                            costLabel="My Gas Cost"
+                        <PriceCard
+                            key={option.name}
+                            {...option}
+                            profit={profit}
+                            cost={gasCost}
+                            profitLabel={`Profit (after ${gasCostLabel})`}
+                            costLabel={gasCostLabel}
                         />
                     );
                 })}
