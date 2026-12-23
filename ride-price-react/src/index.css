@@ -133,6 +133,23 @@
   }
 }
 
+/* Static contour lines behind everything. Pre-coloured SVGs per theme: no
+   animation, cached by the browser, and the line width stays 1px at any size. */
+.contour-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/contour-light.svg");
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: max(100%, 1440px) auto;
+}
+
+.dark .contour-bg {
+  background-image: url("/contour-dark.svg");
+}
+
 /* Glass falls back to a near-solid surface where blur is missing or unwanted. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass { background-color: var(--glass-solid); }
