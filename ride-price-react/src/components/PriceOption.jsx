@@ -1,42 +1,38 @@
-import React from 'react';
+import { formatCurrency } from '../utils/format';
 
-function PriceOption({ 
-    name, 
-    price, 
-    profit, 
-    cost, 
-    color, 
-    profitLabel = "Profit", 
-    costLabel = "Gas Cost" 
-}) {
-    const colors = {
-        green: { border: "border-green-500", text: "text-green-600" },
-        blue: { border: "border-blue-500", text: "text-blue-600" },
-        purple: { border: "border-purple-500", text: "text-purple-600" }
-    };
-    const c = colors[color];
+const TIER_DOT = {
+    green: 'bg-tier-budget',
+    blue: 'bg-tier-standard',
+    purple: 'bg-tier-premium',
+};
+
+/**
+ * One fare in the quote: tier name, what is left after gas, and the price.
+ * `price` and `profit` are null before the first estimate.
+ */
+function PriceOption({ name, color, price = null, profit = null }) {
+    let profitText = '—';
+    let profitClass = 'text-subtle';
+    if (profit != null) {
+        profitText = profit < 0 ? `${formatCurrency(-profit)} loss` : `${formatCurrency(profit)} profit`;
+        profitClass = profit < 0 ? 'text-[var(--danger-ink)]' : 'text-profit';
+    }
 
     return (
-        <div className={`p-6 border-2 ${c.border} rounded-xl shadow-md bg-white`}>
-            <h3 className={`text-xl font-bold ${c.text}`}>{name}</h3>
-            <p className="text-3xl font-extrabold text-gray-900 my-3">
-                ${price.toFixed(2)}
-            </p>
-            <div className="text-left space-y-1 text-sm">
-                <p className="flex justify-between">
-                    <span>{profitLabel}:</span> 
-                    <span className="font-medium text-green-600">
-                        ${profit.toFixed(2)}
-                    </span>
-                </p>
-                <p className="flex justify-between border-t pt-1">
-                    <span>{costLabel}:</span> 
-                    <span className="font-medium text-red-600">
-                        ${cost.toFixed(2)}
-                    </span>
-                </p>
+        <li className="flex items-center justify-between gap-3 border-b border-[var(--line-soft)] py-3 last:border-b-0">
+            <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex items-center gap-2 text-base leading-[22px] font-semibold">
+                    <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${TIER_DOT[color]}`} />
+                    {name}
+                </span>
+                <span className={`pl-[18px] text-[13px] leading-[18px] font-semibold ${profitClass}`}>
+                    {profitText}
+                </span>
             </div>
-        </div>
+            <span className="text-[26px] leading-8 font-bold tracking-[-0.02em] tabular-nums">
+                {price == null ? '—' : formatCurrency(price)}
+            </span>
+        </li>
     );
 }
 

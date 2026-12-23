@@ -41,6 +41,11 @@
   --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.1);
   --ai-bg: rgba(162, 89, 255, 0.14);
   --ai-ink: #6B2FD6;
+  --accent-bg: rgba(0, 98, 230, 0.1);
+  --accent-border: rgba(255, 255, 255, 0.85);
+  --accent-ink: #0050BD;
+  --danger-bg: rgba(220, 38, 38, 0.1);
+  --danger-ink: #B42318;
 
   --tier-budget: #1FA463;
   --tier-standard: #0062E6;
@@ -78,6 +83,11 @@
   --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.35);
   --ai-bg: rgba(192, 132, 252, 0.16);
   --ai-ink: #D8B4FE;
+  --accent-bg: rgba(47, 128, 255, 0.16);
+  --accent-border: rgba(96, 165, 250, 0.28);
+  --accent-ink: #93C5FD;
+  --danger-bg: rgba(248, 113, 113, 0.14);
+  --danger-ink: #FCA5A5;
 
   --tier-budget: #34D399;
   --tier-standard: #60A5FA;
@@ -212,6 +222,95 @@
     font-size: 12px;
     line-height: 18px;
     font-weight: 600;
+  }
+
+  /* Small rounded labels: trip type, distance, time. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--field-border);
+    background-color: var(--field-bg);
+    color: var(--soft);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+  }
+
+  /* Gas cost and mileage tiles under the fares; the accent one drives profit. */
+  .stat {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 10px;
+    border-radius: 18px;
+    border: 1px solid var(--field-border);
+    background-color: var(--field-bg);
+  }
+
+  .stat dt {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+
+  .stat dd {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-accent {
+    border-color: var(--accent-border);
+    background-color: var(--accent-bg);
+  }
+
+  .stat-accent dt {
+    color: var(--accent-ink);
+  }
+
+  .alert {
+    padding: 10px 14px;
+    border-radius: 16px;
+    background-color: var(--danger-bg);
+    color: var(--danger-ink);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+
+  .spinner {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2.5px solid var(--line);
+    border-top-color: var(--accent-ink);
+    animation: spin 800ms linear infinite;
+  }
+
+  /* One sweep of light across a glass card when new content lands. */
+  .glass-sweep {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .glass-sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(105deg, rgba(255, 255, 255, 0) 35%, var(--glass-sweep) 50%, rgba(255, 255, 255, 0) 65%);
+    transform: translateX(-120%);
+    animation: glass-sweep 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
   }
 
   /* Two-option switch built from radio buttons. */
@@ -435,17 +534,10 @@
   }
 }
 
-.loader {
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #3498db;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
-  margin: 20px auto;
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+@keyframes glass-sweep {
+  to { transform: translateX(120%); }
 }

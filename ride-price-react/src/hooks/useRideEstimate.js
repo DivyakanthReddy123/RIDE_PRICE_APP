@@ -100,6 +100,7 @@ export function useRideEstimate({ geminiApiKey, isMapsScriptLoaded }) {
                     time: aiResponse.time || 'ASAP',
                     displayDistance: tripDistance,
                     displayTime: "Manual Entry",
+                    isRoundTrip: inputs.roundTripCheck,
                     totalGasCost,
                     myGasCost,
                     totalMilesWithHome: null, // hide this for manual entry
@@ -218,6 +219,7 @@ export function useRideEstimate({ geminiApiKey, isMapsScriptLoaded }) {
                 time: aiResponse.time || 'ASAP',
                 displayDistance: tripDistance,
                 displayTime,
+                isRoundTrip: inputs.roundTripCheck,
                 totalGasCost, // old doubled cost
                 myGasCost, // new cost with home legs
                 totalMilesWithHome,
