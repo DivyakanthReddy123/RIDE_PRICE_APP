@@ -34,6 +34,13 @@
   --field-bg: rgba(255, 255, 255, 0.62);
   --field-border: rgba(255, 255, 255, 0.85);
   --field-inset: rgba(15, 23, 42, 0.08);
+  --seg-track: rgba(15, 23, 42, 0.06);
+  --seg-border: rgba(255, 255, 255, 0.7);
+  --seg-thumb: rgba(255, 255, 255, 0.92);
+  --seg-shadow: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(15, 23, 42, 0.14);
+  --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.1);
+  --ai-bg: rgba(162, 89, 255, 0.14);
+  --ai-ink: #6B2FD6;
 
   --tier-budget: #1FA463;
   --tier-standard: #0062E6;
@@ -64,6 +71,13 @@
   --field-bg: rgba(255, 255, 255, 0.07);
   --field-border: rgba(255, 255, 255, 0.1);
   --field-inset: rgba(0, 0, 0, 0.25);
+  --seg-track: rgba(255, 255, 255, 0.06);
+  --seg-border: rgba(255, 255, 255, 0.08);
+  --seg-thumb: rgba(255, 255, 255, 0.16);
+  --seg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --ai-bg: rgba(192, 132, 252, 0.16);
+  --ai-ink: #D8B4FE;
 
   --tier-budget: #34D399;
   --tier-standard: #60A5FA;
@@ -130,6 +144,255 @@
     background-color: #0062E6;
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 4px 12px rgba(0, 98, 230, 0.35);
+  }
+  /* Recessed surfaces inside glass cards: text fields and grouped rows. */
+  .field {
+    border: 1px solid var(--field-border);
+    background-color: var(--field-bg);
+    box-shadow: inset 0 1px 2px var(--field-inset);
+    color: var(--ink);
+  }
+
+  .field:focus-within {
+    outline: none;
+    box-shadow: inset 0 1px 2px var(--field-inset), 0 0 0 3px var(--focus-ring);
+  }
+
+  .field input,
+  .field textarea {
+    outline: none;
+  }
+
+  .field::placeholder,
+  .field ::placeholder {
+    color: var(--subtle);
+    opacity: 0.85;
+  }
+
+  /* Number fields without browser spinners (values are typed). */
+  .field input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .field input[type="number"]::-webkit-inner-spin-button,
+  .field input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .icon-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--field-border);
+    background-color: var(--field-bg);
+    box-shadow: var(--icon-btn-shadow);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 150ms ease-out;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .badge-ai {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: var(--ai-bg);
+    color: var(--ai-ink);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+
+  /* Two-option switch built from radio buttons. */
+  .segmented {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--seg-border);
+    background-color: var(--seg-track);
+  }
+
+  .segmented label {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    border-radius: 999px;
+    color: var(--soft);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out, color 150ms ease-out;
+  }
+
+  .segmented label:has(input:checked) {
+    background-color: var(--seg-thumb);
+    box-shadow: var(--seg-shadow);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .segmented label:has(input:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .segmented input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The main action: a thick, tinted glass pill. Light: sky-blue glass with a
+     deeper rim, a bright inner bevel and a soft gloss, with a dark label so it
+     stays readable. Dark: deeper sky glass with a lit rim and a gleam on hover. */
+  .btn-pill {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 54px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(26, 138, 204, 0.9);
+    color: #03314D;
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: #74CCF4;
+    background-image:
+      radial-gradient(60% 110% at 24% -30%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(180deg, rgba(116, 205, 245, 0.96) 0%, rgba(92, 192, 240, 0.96) 100%);
+    background-clip: padding-box;
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+      inset 0 0 0 3.5px rgba(255, 255, 255, 0.26),
+      inset 0 0 8px 3px rgba(255, 255, 255, 0.18),
+      0 12px 24px -12px rgba(14, 140, 214, 0.75),
+      0 2px 6px rgba(15, 23, 42, 0.08);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1.1), box-shadow 320ms ease-out;
+    transition-timing-function: linear(0, 0.034, 0.122, 0.242, 0.377, 0.515, 0.645, 0.762, 0.861, 0.941, 1.002, 1.046, 1.074, 1.089, 1.095, 1.092, 1.085, 1.074, 1.061, 1.048, 1.035, 1.024, 1.014, 1.007, 1.001, 0.996, 0.993, 0.992, 0.991, 0.991, 0.992, 0.993, 0.994, 0.995, 0.997, 0.998, 1), ease-out;
+  }
+
+  .btn-pill > span {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-pill:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.01);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+      inset 0 0 0 3.5px rgba(255, 255, 255, 0.32),
+      inset 0 0 9px 3px rgba(255, 255, 255, 0.24),
+      0 16px 30px -12px rgba(14, 140, 214, 0.85),
+      0 3px 8px rgba(15, 23, 42, 0.1);
+  }
+
+  .btn-pill:active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 60ms;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+      inset 0 0 0 3.5px rgba(255, 255, 255, 0.2),
+      inset 0 2px 8px rgba(3, 105, 161, 0.28),
+      0 6px 14px -8px rgba(14, 140, 214, 0.7);
+  }
+
+  .btn-pill:disabled {
+    cursor: progress;
+    opacity: 0.75;
+  }
+
+  .dark .btn-pill {
+    border: 0;
+    color: #FFFFFF;
+    background-color: transparent;
+    background-image:
+      radial-gradient(110% 120% at 30% -40%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.1) 38%, rgba(255, 255, 255, 0) 62%),
+      linear-gradient(180deg, rgba(56, 170, 235, 0.6) 0%, rgba(12, 110, 190, 0.72) 100%);
+    -webkit-backdrop-filter: blur(10px) saturate(190%);
+    backdrop-filter: blur(10px) saturate(190%);
+    box-shadow:
+      inset 0 0 0 1px rgba(186, 230, 253, 0.12),
+      inset 0 0 0 3.5px rgba(125, 211, 252, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.4),
+      inset 0 -10px 18px -12px rgba(125, 211, 252, 0.8),
+      0 12px 30px -8px rgba(14, 165, 233, 0.5);
+    text-shadow: 0 1px 1px rgba(0, 30, 60, 0.45);
+  }
+
+  .dark .btn-pill:hover:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1px rgba(186, 230, 253, 0.16),
+      inset 0 0 0 3.5px rgba(125, 211, 252, 0.16),
+      inset 0 1px 1px rgba(255, 255, 255, 0.5),
+      inset 0 -10px 18px -12px rgba(125, 211, 252, 0.9),
+      0 16px 38px -8px rgba(14, 165, 233, 0.65);
+  }
+
+  .dark .btn-pill:active:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1px rgba(186, 230, 253, 0.1),
+      inset 0 0 0 3.5px rgba(125, 211, 252, 0.1),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35),
+      inset 0 0 18px rgba(125, 211, 252, 0.3),
+      0 6px 18px -8px rgba(14, 165, 233, 0.45);
+  }
+
+  .dark .btn-pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.25px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(186, 230, 253, 0.35) 30%, rgba(125, 211, 252, 0.1) 62%, rgba(186, 230, 253, 0.6) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  .dark .btn-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(105deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0) 65%);
+    transform: translateX(-120%);
+    transition: transform 750ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .dark .btn-pill:hover:not(:disabled)::after {
+    transform: translateX(120%);
   }
 }
 

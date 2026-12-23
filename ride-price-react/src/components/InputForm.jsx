@@ -1,6 +1,10 @@
 import React, { useEffect, useRef } from "react";
+import { ArrowRightIcon, DropoffIcon, PickupIcon, SparkleIcon, SwapIcon } from "./icons";
 
-function InputForm({ inputs, setInputs, onCalculate, isLoading }) {
+const numberFieldClass =
+    "field h-11 w-full rounded-[14px] text-base font-semibold";
+
+function InputForm({ inputs, setInputs, onCalculate, isLoading, className = "" }) {
     const startInputRef = useRef(null);
     const endInputRef = useRef(null);
 
@@ -35,144 +39,207 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading }) {
     }, [setInputs]);
 
     const handleChange = (e) => {
-        const { id, value, type, checked } = e.target;
+        const { id, value } = e.target;
+        setInputs((prev) => ({ ...prev, [id]: value }));
+    };
+
+    const handleTripTypeChange = (e) => {
+        setInputs((prev) => ({ ...prev, roundTripCheck: e.target.value === "round-trip" }));
+    };
+
+    const swapStops = () => {
         setInputs((prev) => ({
             ...prev,
-            [id]: type === "checkbox" ? checked : value,
+            startPointInput: prev.destinationInput,
+            destinationInput: prev.startPointInput,
         }));
     };
 
     return (
-        <div className="space-y-6" style={{ position: "relative" }}>
+        <section
+            aria-label="Ride details"
+            className={`glass flex flex-col gap-4 rounded-[32px] px-5 py-[22px] ${className}`}
+        >
             {/* Ride text */}
-            <div>
-                <label htmlFor="rideText" className="block text-sm font-medium text-gray-700 mb-1">
-                    Ride Request Message
-                </label>
+            <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-3">
+                    <label htmlFor="rideText" className="text-[15px] leading-5 font-semibold">
+                        Ride request
+                    </label>
+                    <span className="badge-ai">
+                        <SparkleIcon />
+                        Parsed by AI
+                    </span>
+                </div>
                 <textarea
                     id="rideText"
                     value={inputs.rideText}
                     onChange={handleChange}
-                    rows="3"
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-                    placeholder="e.g., Need a ride from UB North Campus to Niagara Falls around 10 am"
+                    rows="2"
+                    className="field w-full resize-y rounded-[18px] px-3.5 py-3 text-base leading-[22px]"
+                    placeholder="e.g. Need a ride from UB North Campus to Niagara Falls around 10 am"
                 />
             </div>
 
-            <div>
-                <p className="text-center text-sm text-gray-500 -mb-2">
-                    Or enter locations manually:
+            <div className="flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-[var(--line)]" />
+                <span className="text-[13px] leading-[18px] font-medium text-subtle">or enter the route</span>
+                <span className="h-px flex-1 bg-[var(--line)]" />
+            </div>
+
+            {/* Pickup and drop-off */}
+            <div className="flex items-center gap-2.5">
+                <div className="field min-w-0 flex-1 rounded-[20px]">
+                    <div className="flex h-[58px] items-center gap-3 px-3">
+                        <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--pin-start)] text-white">
+                            <PickupIcon />
+                        </span>
+                        <div className="flex min-w-0 flex-1 flex-col">
+                            <label htmlFor="startPointInput" className="text-[11px] leading-[14px] font-semibold tracking-[0.02em] text-muted">
+                                Pickup
+                            </label>
+                            <input
+                                type="text"
+                                id="startPointInput"
+                                ref={startInputRef}
+                                autoComplete="off"
+                                value={inputs.startPointInput}
+                                onChange={handleChange}
+                                className="h-6 w-full min-w-0 bg-transparent text-base"
+                                placeholder="e.g. UB North Campus, airport"
+                            />
+                        </div>
+                    </div>
+                    <div className="ml-[52px] h-px bg-[var(--line-soft)]" />
+                    <div className="flex h-[58px] items-center gap-3 px-3">
+                        <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--pin-end)] text-white">
+                            <DropoffIcon />
+                        </span>
+                        <div className="flex min-w-0 flex-1 flex-col">
+                            <label htmlFor="destinationInput" className="text-[11px] leading-[14px] font-semibold tracking-[0.02em] text-muted">
+                                Drop-off
+                            </label>
+                            <input
+                                type="text"
+                                id="destinationInput"
+                                ref={endInputRef}
+                                autoComplete="off"
+                                value={inputs.destinationInput}
+                                onChange={handleChange}
+                                className="h-6 w-full min-w-0 bg-transparent text-base"
+                                placeholder="e.g. Ellicott Complex, Walmart"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    onClick={swapStops}
+                    className="icon-btn"
+                    aria-label="Swap pickup and drop-off"
+                    title="Swap pickup and drop-off"
+                >
+                    <SwapIcon size={18} />
+                </button>
+            </div>
+
+            {/* Gas, mileage and the optional manual distance */}
+            <div className="flex flex-col gap-1.5">
+                <div className="flex gap-2">
+                    <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1.5">
+                        <label htmlFor="gasPrice" className="text-xs font-semibold text-muted">
+                            Gas price
+                        </label>
+                        <div className="relative">
+                            <span aria-hidden="true" className="pointer-events-none absolute top-3 left-[11px] text-[15px] leading-5 text-muted">$</span>
+                            <input
+                                type="number"
+                                id="gasPrice"
+                                inputMode="decimal"
+                                step="0.01"
+                                value={inputs.gasPrice}
+                                onChange={handleChange}
+                                className={`${numberFieldClass} pr-10 pl-[23px]`}
+                            />
+                            <span aria-hidden="true" className="pointer-events-none absolute top-3 right-2.5 text-xs leading-5 text-muted">/gal</span>
+                        </div>
+                    </div>
+                    <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1.5">
+                        <label htmlFor="mileage" className="text-xs font-semibold text-muted">
+                            Mileage
+                        </label>
+                        <div className="relative">
+                            <input
+                                type="number"
+                                id="mileage"
+                                inputMode="decimal"
+                                value={inputs.mileage}
+                                onChange={handleChange}
+                                className={`${numberFieldClass} pr-11 pl-3`}
+                            />
+                            <span aria-hidden="true" className="pointer-events-none absolute top-3 right-2.5 text-xs leading-5 text-muted">mpg</span>
+                        </div>
+                    </div>
+                    <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1.5">
+                        <label htmlFor="manualDistance" className="text-xs font-semibold text-muted">
+                            Distance
+                        </label>
+                        <div className="relative">
+                            <input
+                                type="number"
+                                id="manualDistance"
+                                inputMode="decimal"
+                                step="0.1"
+                                value={inputs.manualDistance || ""}
+                                onChange={handleChange}
+                                aria-describedby="manualDistanceHint"
+                                className={`${numberFieldClass} pr-8 pl-3`}
+                                placeholder="—"
+                            />
+                            <span aria-hidden="true" className="pointer-events-none absolute top-3 right-2.5 text-xs leading-5 text-muted">mi</span>
+                        </div>
+                    </div>
+                </div>
+                <p id="manualDistanceHint" className="text-xs leading-[18px] text-muted">
+                    Distance is optional (pickup to drop-off) and skips Google Maps.
                 </p>
-            </div>
-
-            {/* Start and End */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="relative">
-                    <label htmlFor="startPointInput" className="block text-sm font-medium text-gray-700 mb-1">
-                        Starting Point
-                    </label>
-                    <input
-                        type="text"
-                        id="startPointInput"
-                        ref={startInputRef}
-                        autoComplete="off"
-                        value={inputs.startPointInput}
-                        onChange={handleChange}
-                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-                        placeholder="Start: e.g., airport, Amherst Manor, UB North Campus"
-                    />
-                </div>
-
-                <div className="relative">
-                    <label htmlFor="destinationInput" className="block text-sm font-medium text-gray-700 mb-1">
-                        Destination
-                    </label>
-                    <input
-                        type="text"
-                        id="destinationInput"
-                        ref={endInputRef}
-                        autoComplete="off"
-                        value={inputs.destinationInput}
-                        onChange={handleChange}
-                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-                        placeholder="End: e.g., airport, Ellicott Complex, Walmart"
-                    />
-                </div>
-            </div>
-
-            {/* Manual Distance */}
-            <div>
-                <label htmlFor="manualDistance" className="block text-sm font-medium text-gray-700 mb-1">
-                    Manual Distance (miles)
-                </label>
-                <input
-                    type="number"
-                    id="manualDistance"
-                    value={inputs.manualDistance || ""}
-                    onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-lg"
-                    step="0.1"
-                    placeholder="e.g., 15.5"
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                    This distance is from START to END. Use this if automatic distance lookup fails (replaces Google Maps distance).
-                </p>
-            </div>
-
-            {/* Gas and mileage */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                    <label htmlFor="gasPrice" className="block text-sm font-medium text-gray-700 mb-1">
-                        Gas Price ($/gallon)
-                    </label>
-                    <input
-                        type="number"
-                        id="gasPrice"
-                        value={inputs.gasPrice}
-                        onChange={handleChange}
-                        className="w-full p-3 border border-gray-300 rounded-lg"
-                        step="0.01"
-                    />
-                </div>
-                <div>
-                    <label htmlFor="mileage" className="block text-sm font-medium text-gray-700 mb-1">
-                        Car Mileage (mpg)
-                    </label>
-                    <input
-                        type="number"
-                        id="mileage"
-                        value={inputs.mileage}
-                        onChange={handleChange}
-                        className="w-full p-3 border border-gray-300 rounded-lg"
-                    />
-                </div>
             </div>
 
             {/* Round trip */}
-            <div className="flex items-center justify-center pt-2">
-                <input
-                    id="roundTripCheck"
-                    type="checkbox"
-                    checked={inputs.roundTripCheck}
-                    onChange={handleChange}
-                    className="h-4 w-4 text-blue-600 border-gray-300 rounded"
-                />
-                <label htmlFor="roundTripCheck" className="ml-2 block text-sm font-medium text-gray-900">
-                    Display as Round Trip?
-                </label>
-            </div>
+            <fieldset className="m-0 min-w-0 border-0 p-0">
+                <legend className="sr-only">Trip type</legend>
+                <div className="segmented">
+                    <label>
+                        <input
+                            type="radio"
+                            name="tripType"
+                            value="one-way"
+                            checked={!inputs.roundTripCheck}
+                            onChange={handleTripTypeChange}
+                        />
+                        One way
+                    </label>
+                    <label>
+                        <input
+                            type="radio"
+                            name="tripType"
+                            value="round-trip"
+                            checked={inputs.roundTripCheck}
+                            onChange={handleTripTypeChange}
+                        />
+                        Round trip
+                    </label>
+                </div>
+            </fieldset>
 
             {/* Submit */}
-            <div>
-                <button
-                    onClick={onCalculate}
-                    disabled={isLoading}
-                    className="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition disabled:bg-blue-400"
-                >
-                    {isLoading ? "Calculating..." : "Calculate Ride Price"}
-                </button>
-            </div>
-        </div>
+            <button type="button" onClick={onCalculate} disabled={isLoading} className="btn-pill">
+                <span>
+                    {isLoading ? "Calculating…" : "Calculate price"}
+                    {!isLoading && <ArrowRightIcon size={18} />}
+                </span>
+            </button>
+        </section>
     );
 }
 
