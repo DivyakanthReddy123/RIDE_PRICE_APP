@@ -3,7 +3,7 @@ import ProfileCard from "./ProfileCard";
 import "./ProfileCard.css";
 
 const MyProfile = () => (
-  <div className="flex justify-center items-center py-10">
+  <div className="flex justify-center items-center">
   <ProfileCard
     name=" Divyakanth "
     title=" AI Developer , NY     "

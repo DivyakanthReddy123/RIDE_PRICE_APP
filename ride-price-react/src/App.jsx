@@ -47,11 +47,23 @@ function App() {
                 )}
             </main>
 
-            <div className="container mx-auto p-4 sm:p-6 md:p-8 max-w-2xl">
-                <div className="bg-white rounded-xl shadow-lg p-6 sm:p-8">
+            <section aria-labelledby="about-title" className="mx-auto max-w-[1104px] px-5 pt-2">
+                <div className="glass flex flex-col items-center gap-6 rounded-[36px] px-5 py-11 text-center">
+                    <div className="flex flex-col gap-1.5">
+                        <p className="text-[13px] leading-[18px] font-semibold tracking-[0.08em] text-muted uppercase">About</p>
+                        <h2 id="about-title" className="text-[30px] leading-9 font-bold tracking-[-0.02em]">
+                            Meet the developer
+                        </h2>
+                    </div>
                     <MyProfile />
                 </div>
-            </div>
+            </section>
+
+            <footer className="mx-auto flex max-w-[1104px] justify-center px-5 pt-3.5 pb-7">
+                <p className="rounded-2xl border border-[var(--field-border)] bg-[var(--field-bg)] px-4 py-2 text-center text-[13px] leading-5 text-soft">
+                    © {new Date().getFullYear()} Ride Price Calculator · Built with React, Google Maps and Gemini
+                </p>
+            </footer>
         </>
     );
 }
