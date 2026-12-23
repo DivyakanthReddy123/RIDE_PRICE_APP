@@ -9,6 +9,21 @@
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#F5F7FA" />
+    <script>
+      // Apply the saved (or system) theme before the first paint so the page never flashes.
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var root = document.documentElement;
+          root.classList.toggle('dark', dark);
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#06080C' : '#F5F7FA');
+        } catch (e) {
+          // Without storage the system theme still applies through useTheme.
+        }
+      })();
+    </script>
     <title>Ride Price Calculator</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
