@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+const SCRIPT_ID = 'google-maps-script';
+
 /**
  * Loads the Google Maps JavaScript API and reports when it is ready.
  *
@@ -9,18 +11,27 @@ import { useEffect, useState } from 'react';
 export function useGoogleMapsScript(apiKey) {
     const [isLoaded, setIsLoaded] = useState(false);
 
-    // Load Google Maps script once
     useEffect(() => {
-        if (!window.google) {
-            const script = document.createElement('script');
+        if (window.google?.maps) {
+            setIsLoaded(true);
+            return;
+        }
+
+        // Reuse a tag that is already on the page (e.g. injected by the first
+        // run of this effect under React StrictMode) so the API loads only once.
+        let script = document.getElementById(SCRIPT_ID);
+        if (!script) {
+            script = document.createElement('script');
+            script.id = SCRIPT_ID;
             script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}`;
             script.async = true;
             script.defer = true;
             document.head.appendChild(script);
-            script.onload = () => setIsLoaded(true);
-        } else {
-            setIsLoaded(true);
         }
+
+        const handleLoad = () => setIsLoaded(true);
+        script.addEventListener('load', handleLoad);
+        return () => script.removeEventListener('load', handleLoad);
     }, [apiKey]);
 
     return isLoaded;
