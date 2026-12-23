@@ -36,7 +36,7 @@ export default function Rays(props) {
         }
     }, [raysColor]);
 
-    const [color1RGB, color2RGB, raysOpacity] = useMemo(() => {
+    const [color1RGB, color2RGB] = useMemo(() => {
         if (raysColor.mode === "random") {
             return [randomColor1RGB, randomColor2RGB, 1];
         } else {
