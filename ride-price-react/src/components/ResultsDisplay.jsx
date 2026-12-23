@@ -1,6 +1,6 @@
 import React from 'react';
 import PriceCard from './PriceCard';
-import Map from './Map';
+import RouteMap from './RouteMap';
 
 function ResultsDisplay({ data }) {
     if (!data) return null;
@@ -85,7 +85,7 @@ function ResultsDisplay({ data }) {
             </div>
             
             {/* Show map only if we used Google directions */}
-            {!isManual && directionsResult && <Map directions={directionsResult} />}
+            {!isManual && directionsResult && <RouteMap directions={directionsResult} />}
 
             <h2 className="text-2xl font-bold text-center mb-6">Pricing Options</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-function Map({ directions }) {
+function RouteMap({ directions }) {
     const mapRef = useRef(null);
     const directionsRendererRef = useRef(null);
 
@@ -29,4 +29,4 @@ function Map({ directions }) {
     return <div ref={mapRef} className="w-full h-64 md:h-80 rounded-lg my-6 border border-gray-300 shadow-md"></div>;
 }
 
-export default Map;
+export default RouteMap;
