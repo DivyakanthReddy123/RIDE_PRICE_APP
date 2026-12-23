@@ -33,6 +33,7 @@ function App() {
                     setInputs={setInputs}
                     onCalculate={calculateEstimate}
                     isLoading={isLoading}
+                    isMapsScriptLoaded={isMapsScriptLoaded}
                     className={CARD_COLUMN}
                 />
                 <QuoteCard data={results} isLoading={isLoading} error={error} className={CARD_COLUMN} />

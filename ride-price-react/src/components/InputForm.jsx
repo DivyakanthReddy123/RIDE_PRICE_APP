@@ -4,39 +4,38 @@ import { ArrowRightIcon, DropoffIcon, PickupIcon, SparkleIcon, SwapIcon } from "
 const numberFieldClass =
     "field h-11 w-full rounded-[14px] text-base font-semibold";
 
-function InputForm({ inputs, setInputs, onCalculate, isLoading, className = "" }) {
+const AUTOCOMPLETE_OPTIONS = {
+    componentRestrictions: { country: "us" }, // Restrict to US (can remove if not needed)
+    fields: ["formatted_address", "geometry", "name"],
+};
+
+function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoaded, className = "" }) {
     const startInputRef = useRef(null);
     const endInputRef = useRef(null);
+    // One Autocomplete per field; refs survive StrictMode's effect re-run.
+    const autocompleteRefs = useRef({ startPointInput: null, destinationInput: null });
 
-    // Attach Google Places Autocomplete after script is loaded
+    // Attach Google Places Autocomplete once the Maps script (with Places) has loaded.
     useEffect(() => {
-        if (!window.google || !window.google.maps || !window.google.maps.places) return;
+        const places = window.google?.maps?.places;
+        if (!isMapsScriptLoaded || !places) return;
 
-        const options = {
-            componentRestrictions: { country: "us" }, // Restrict to US (can remove if not needed)
-            fields: ["formatted_address", "geometry", "name"],
+        const attach = (input, field) => {
+            if (!input || autocompleteRefs.current[field]) return;
+
+            const autocomplete = new places.Autocomplete(input, AUTOCOMPLETE_OPTIONS);
+            autocomplete.addListener("place_changed", () => {
+                const place = autocomplete.getPlace();
+                if (place?.formatted_address) {
+                    setInputs((prev) => ({ ...prev, [field]: place.formatted_address }));
+                }
+            });
+            autocompleteRefs.current[field] = autocomplete;
         };
 
-        if (startInputRef.current) {
-            const autocompleteStart = new window.google.maps.places.Autocomplete(startInputRef.current, options);
-            autocompleteStart.addListener("place_changed", () => {
-                const place = autocompleteStart.getPlace();
-                if (place?.formatted_address) {
-                    setInputs((prev) => ({ ...prev, startPointInput: place.formatted_address }));
-                }
-            });
-        }
-
-        if (endInputRef.current) {
-            const autocompleteEnd = new window.google.maps.places.Autocomplete(endInputRef.current, options);
-            autocompleteEnd.addListener("place_changed", () => {
-                const place = autocompleteEnd.getPlace();
-                if (place?.formatted_address) {
-                    setInputs((prev) => ({ ...prev, destinationInput: place.formatted_address }));
-                }
-            });
-        }
-    }, [setInputs]);
+        attach(startInputRef.current, "startPointInput");
+        attach(endInputRef.current, "destinationInput");
+    }, [isMapsScriptLoaded, setInputs]);
 
     const handleChange = (e) => {
         const { id, value } = e.target;
