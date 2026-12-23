@@ -10,7 +10,7 @@ const MyProfile = () => (
     handle="divyakanthreddy"
     status="Online"
     contactText="クリシュナ "
-    avatarUrl="/divya1.png"
+    avatarUrl="/divya1.webp"
     showUserInfo={true}
     enableTilt={true}
     enableMobileTilt={false}
