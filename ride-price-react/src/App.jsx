@@ -1,6 +1,6 @@
 import AppHeader from './components/AppHeader';
 import InputForm from './components/InputForm';
-import ResultsDisplay from './components/ResultsDisplay';
+import QuoteCard from './components/QuoteCard';
 import MyProfile from './profile/MyProfile';
 import { useGoogleMapsScript } from './hooks/useGoogleMapsScript';
 import { useRideEstimate } from './hooks/useRideEstimate';
@@ -43,7 +43,7 @@ function App() {
                                     {error}
                                 </div>
                             )}
-                            {results && <ResultsDisplay data={results} />}
+                            {results && <QuoteCard data={results} />}
                         </div>
                     )}
                     <MyProfile />

@@ -1,6 +1,6 @@
 import React from 'react';
 
-function PriceCard({ 
+function PriceOption({ 
     name, 
     price, 
     profit, 
@@ -40,4 +40,4 @@ function PriceCard({
     );
 }
 
-export default PriceCard;
+export default PriceOption;

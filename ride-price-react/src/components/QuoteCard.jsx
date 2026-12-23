@@ -1,8 +1,8 @@
 import React from 'react';
-import PriceCard from './PriceCard';
+import PriceOption from './PriceOption';
 import RouteMap from './RouteMap';
 
-function ResultsDisplay({ data }) {
+function QuoteCard({ data }) {
     if (!data) return null;
 
     const { rideDetails, prices, directionsResult } = data;
@@ -92,7 +92,7 @@ function ResultsDisplay({ data }) {
                 {prices.map(option => {
                     const profit = option.price - gasCost;
                     return (
-                        <PriceCard
+                        <PriceOption
                             key={option.name}
                             {...option}
                             profit={profit}
@@ -107,4 +107,4 @@ function ResultsDisplay({ data }) {
     );
 }
 
-export default ResultsDisplay;
+export default QuoteCard;
