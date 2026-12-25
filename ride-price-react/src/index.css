@@ -773,6 +773,11 @@
       padding-inline: 8px 10px;
     }
 
+    .trip-miles {
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
     .fare {
       column-gap: 8px;
     }
