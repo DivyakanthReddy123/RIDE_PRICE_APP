@@ -1,4 +1,5 @@
 import GasCost, { GasCostSkeleton } from './GasCost';
+import HomeSetting from './HomeSetting';
 import { DropoffIcon, PickupIcon } from './icons';
 import PriceOption, { PriceOptionSkeleton } from './PriceOption';
 import { formatMiles, formatMinutes } from '../utils/format';
@@ -42,19 +43,29 @@ function Route({ start, end }) {
     );
 }
 
+// What to know about the gas cost above it.
+function getGasNote({ rideDetails, isManual, home }) {
+    if (isManual) return 'A manual distance leaves out the drive from home.';
+    if (!home) return 'Set your home to see My gas cost.';
+    if (rideDetails && !rideDetails.driveLegs) {
+        return 'My gas cost is not available, because Google Maps could not look up the drive from your home.';
+    }
+    return 'Old gas cost is pickup to drop-off, doubled.';
+}
+
 /**
  * The quote beside the form: the route, the three fares with their profit,
  * and the gas costs behind them. Everything is in place before the first
  * estimate, so the card keeps its height when the numbers arrive.
  */
-function QuoteCard({ data, isLoading, error, className = '' }) {
+function QuoteCard({ data, isLoading, error, home, onHomeChange, isMapsScriptLoaded, className = '' }) {
     const rideDetails = data?.rideDetails;
     const prices = data?.prices ?? EMPTY_TIERS;
 
     // A manual distance skips Google Maps: no travel time and no home legs.
     const isManual = rideDetails?.displayTime === 'Manual Entry';
 
-    // myGasCost is null when the Distance Matrix lookup for the home legs
+    // myGasCost is null when no home is set or the lookup of the home legs
     // fails; profit then falls back to the Start ↔ End estimate.
     const hasMyGasCost = rideDetails?.myGasCost != null;
     const gasCost = hasMyGasCost ? rideDetails.myGasCost : rideDetails?.totalGasCost;
@@ -151,6 +162,15 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
                         <GasCost rideDetails={rideDetails} isManual={isManual} />
                     </div>
                 )}
+
+                <HomeSetting
+                    home={home}
+                    onChange={onHomeChange}
+                    isMapsScriptLoaded={isMapsScriptLoaded}
+                    isDisabled={isLoading}
+                >
+                    {getGasNote({ rideDetails, isManual, home })}
+                </HomeSetting>
             </div>
         </article>
     );

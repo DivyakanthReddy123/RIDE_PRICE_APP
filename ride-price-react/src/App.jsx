@@ -17,7 +17,7 @@ const CARD_COLUMN = 'min-w-0 max-w-[520px] flex-[1_1_360px]';
 function App() {
     const { theme, toggleTheme } = useTheme();
     const isMapsScriptLoaded = useGoogleMapsScript(GOOGLE_MAPS_API_KEY);
-    const { inputs, setInputs, results, isLoading, error, calculateEstimate } = useRideEstimate({
+    const { inputs, setInputs, results, isLoading, error, calculateEstimate, home, changeHome } = useRideEstimate({
         isMapsScriptLoaded,
     });
 
@@ -35,7 +35,15 @@ function App() {
                     isMapsScriptLoaded={isMapsScriptLoaded}
                     className={CARD_COLUMN}
                 />
-                <QuoteCard data={results} isLoading={isLoading} error={error} className={CARD_COLUMN} />
+                <QuoteCard
+                    data={results}
+                    isLoading={isLoading}
+                    error={error}
+                    home={home}
+                    onHomeChange={changeHome}
+                    isMapsScriptLoaded={isMapsScriptLoaded}
+                    className={CARD_COLUMN}
+                />
 
                 {/* Only Google Maps estimates have a route; a manual distance does not. */}
                 {results?.directionsResult && (

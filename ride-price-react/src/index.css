@@ -482,6 +482,37 @@
     font-weight: 500;
   }
 
+  /* A chip to press. It looks as small as the others, but fingers get 44px. */
+  .chip-button {
+    position: relative;
+    gap: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: scale 150ms ease-out;
+  }
+
+  .chip-button::after {
+    content: "";
+    position: absolute;
+    inset: -10px -3px;
+  }
+
+  .chip-button:active {
+    scale: 0.96;
+  }
+
+  .chip-button:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  /* The one that saves, in the blue of the main button. */
+  .chip-main {
+    border-color: rgba(26, 138, 204, 0.9);
+    background: linear-gradient(180deg, #8AD6F8 0%, #5CC0F0 100%) border-box;
+    color: #03314D;
+  }
+
   .alert {
     padding: 10px 14px;
     border-radius: 16px;

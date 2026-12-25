@@ -16,6 +16,13 @@ become full addresses.
 3. The browser gets the distance and route from Google Maps and calculates the
    prices.
 
+## Your home address
+
+My gas cost includes the drive from your home to the pickup, and from the
+drop-off back home. Press **Set home** below the gas cost to choose the address,
+and **Change home** when you move. It is saved in that browser only, so set it
+once on each device.
+
 ## Getting started
 
 You need Node.js 20.19+ or 22.12+.

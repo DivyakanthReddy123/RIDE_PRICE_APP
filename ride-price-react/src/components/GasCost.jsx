@@ -42,14 +42,12 @@ function getHeadline(rideDetails, isManual) {
             label: 'Old gas cost',
             detail: 'Pickup to drop-off, doubled',
             amount: rideDetails.totalGasCost,
-            note: 'My gas cost is not available, because Google Maps could not look up the drive from home.',
         };
     }
     return {
         label: 'My gas cost',
         detail: `With the drive from home and back${rideDetails?.isRoundTrip ? ', twice' : ''}`,
         amount: rideDetails?.myGasCost,
-        note: 'Old gas cost is pickup to drop-off, doubled.',
     };
 }
 
@@ -61,52 +59,49 @@ function getHeadline(rideDetails, isManual) {
  */
 function GasCost({ rideDetails, isManual }) {
     const { driveLegs, totalGasCost, totalMilesWithHome } = rideDetails ?? {};
-    const { label, detail, amount, note } = getHeadline(rideDetails, isManual);
+    const { label, detail, amount } = getHeadline(rideDetails, isManual);
 
     return (
-        <div className="flex flex-col gap-1.5">
-            <div className={`gas ${rideDetails ? '' : 'tile-empty'}`}>
-                <dl className="flex items-center gap-3">
-                    <dt className="flex min-w-0 flex-1 items-center gap-3">
-                        <LitSymbol name="gas" />
-                        <span className="min-w-0">
-                            <span className="block text-name font-semibold tracking-[-0.01em]">{label}</span>
-                            <span className="gas-label block">{detail}</span>
-                        </span>
-                    </dt>
-                    <dd>
-                        <Price amount={amount} />
-                    </dd>
-                </dl>
+        <div className={`gas ${rideDetails ? '' : 'tile-empty'}`}>
+            <dl className="flex items-center gap-3">
+                <dt className="flex min-w-0 flex-1 items-center gap-3">
+                    <LitSymbol name="gas" />
+                    <span className="min-w-0">
+                        <span className="block text-name font-semibold tracking-[-0.01em]">{label}</span>
+                        <span className="gas-label block">{detail}</span>
+                    </span>
+                </dt>
+                <dd>
+                    <Price amount={amount} />
+                </dd>
+            </dl>
 
-                {(driveLegs || !rideDetails) && (
-                    <>
-                        <ol aria-label="Miles for each part of the drive" className="trip">
-                            {LEGS.map(({ key, label: legLabel, stop }, index) => (
-                                <li key={key} className="trip-leg" style={{ '--leg': index }}>
-                                    {stop}
-                                    <span className={`trip-miles ${key === 'ride' ? 'trip-ride' : ''}`}>
-                                        <span className="sr-only">{legLabel}: </span>
-                                        {orDash(driveLegs?.[key], formatMiles)}
-                                    </span>
-                                    {index === LEGS.length - 1 && HOME}
-                                </li>
-                            ))}
-                        </ol>
-                        <dl className="gas-totals">
-                            <div>
-                                <dt className="gas-label">Old gas cost</dt>
-                                <dd>{orDash(totalGasCost, formatCurrency)}</dd>
-                            </div>
-                            <div>
-                                <dt className="gas-label">Total miles</dt>
-                                <dd>{orDash(totalMilesWithHome, formatMiles)}</dd>
-                            </div>
-                        </dl>
-                    </>
-                )}
-            </div>
-            {note && <p className="text-small text-muted">{note}</p>}
+            {(driveLegs || !rideDetails) && (
+                <>
+                    <ol aria-label="Miles for each part of the drive" className="trip">
+                        {LEGS.map(({ key, label: legLabel, stop }, index) => (
+                            <li key={key} className="trip-leg" style={{ '--leg': index }}>
+                                {stop}
+                                <span className={`trip-miles ${key === 'ride' ? 'trip-ride' : ''}`}>
+                                    <span className="sr-only">{legLabel}: </span>
+                                    {orDash(driveLegs?.[key], formatMiles)}
+                                </span>
+                                {index === LEGS.length - 1 && HOME}
+                            </li>
+                        ))}
+                    </ol>
+                    <dl className="gas-totals">
+                        <div>
+                            <dt className="gas-label">Old gas cost</dt>
+                            <dd>{orDash(totalGasCost, formatCurrency)}</dd>
+                        </div>
+                        <div>
+                            <dt className="gas-label">Total miles</dt>
+                            <dd>{orDash(totalMilesWithHome, formatMiles)}</dd>
+                        </div>
+                    </dl>
+                </>
+            )}
         </div>
     );
 }
