@@ -1,11 +1,12 @@
-import { ArrowDownIcon, ArrowUpIcon, CarIcon, CrownIcon, TagIcon } from './icons';
+import { ArrowDownIcon, ArrowUpIcon } from './icons';
+import LitSymbol from './LitSymbol';
 import Price from './Price';
 import { formatCurrency } from '../utils/format';
 
 const TIERS = {
-    green: { color: 'var(--tier-budget)', Icon: TagIcon },
-    blue: { color: 'var(--tier-standard)', Icon: CarIcon },
-    purple: { color: 'var(--tier-premium)', Icon: CrownIcon },
+    green: { color: 'var(--tier-budget)', symbol: 'budget' },
+    blue: { color: 'var(--tier-standard)', symbol: 'standard' },
+    purple: { color: 'var(--tier-premium)', symbol: 'premium' },
 };
 
 /**
@@ -14,7 +15,7 @@ const TIERS = {
  * estimate. `index` staggers the tiles as a new estimate rises in.
  */
 function PriceOption({ name, color, index, price = null, profit = null }) {
-    const { color: tierColor, Icon } = TIERS[color];
+    const { color: tierColor, symbol } = TIERS[color];
     const isLoss = profit < 0;
 
     return (
@@ -22,9 +23,7 @@ function PriceOption({ name, color, index, price = null, profit = null }) {
             className={`fare ${price == null ? 'tile-empty' : 'rise-in'}`}
             style={{ '--tier': tierColor, '--i': index }}
         >
-            <span aria-hidden="true" className="fare-orb">
-                <Icon size={18} />
-            </span>
+            <LitSymbol name={symbol} />
             <span className="flex flex-[1_0_auto] flex-col items-start gap-0.5">
                 <span className="text-name font-semibold tracking-[-0.01em]">{name}</span>
                 {profit != null && (
@@ -43,7 +42,7 @@ function PriceOption({ name, color, index, price = null, profit = null }) {
 export function PriceOptionSkeleton({ color }) {
     return (
         <li aria-hidden="true" className="fare tile-empty shimmer" style={{ '--tier': TIERS[color].color }}>
-            <span className="skeleton size-[38px] shrink-0" />
+            <span className="skeleton mx-[3px] size-8 shrink-0 rounded-xl" />
             <span className="flex flex-1 flex-col gap-1.5">
                 <span className="skeleton h-3.5 w-20" />
                 <span className="skeleton h-3 w-24" />

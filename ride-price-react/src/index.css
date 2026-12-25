@@ -74,11 +74,10 @@
   --route-line: #0062E6;
   --profit: #0B6B39;
 
-  /* Fare tiles: how strongly the tier color tints the glass, glows and shades the orb. */
+  /* Fare tiles: how strongly the tier color tints the glass and glows. */
   --fare-tint: 22%;
   --fare-base: 7%;
   --fare-glow: 55%;
-  --fare-orb: 94%;
   --fare-chip: rgba(255, 255, 255, 0.66);
   --fare-gloss: rgba(255, 255, 255, 0.6);
   --skeleton: rgba(15, 23, 42, 0.1);
@@ -166,7 +165,6 @@
   --fare-tint: 26%;
   --fare-base: 12%;
   --fare-glow: 60%;
-  --fare-orb: 66%;
   --fare-chip: rgba(5, 9, 15, 0.42);
   --fare-gloss: rgba(255, 255, 255, 0.1);
   --skeleton: rgba(255, 255, 255, 0.11);
@@ -504,7 +502,7 @@
     font-weight: 500;
   }
 
-  /* The glass tiles of the quote, lit from their orb (--light) in the color of
+  /* The glass tiles of the quote, lit from their symbol (--light) in the color of
      the fare or the gas (--tier). */
   .fare,
   .gas {
@@ -532,7 +530,7 @@
     );
   }
 
-  /* One fare in a row: orb, name and profit, price. The three share any height
+  /* One fare in a row: symbol, name and profit, price. The three share any height
      that is left over in the card. */
   .fare {
     --light: 85% 190% at 0% 60%;
@@ -545,23 +543,53 @@
     padding: 7px 16px 7px 10px;
   }
 
-  .fare-orb {
-    display: flex;
+  /* The symbol of a fare or the gas (see LitSymbol), in its own two colors. The
+     box is wider than the shape, so the names line up. */
+  .symbol {
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
     width: 38px;
-    height: 38px;
-    border-radius: 999px;
-    color: #FFFFFF;
-    background-color: color-mix(in srgb, var(--tier) var(--fare-orb), #000000);
-    background-image:
-      radial-gradient(75% 50% at 50% 4%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.08) 75%, transparent 100%),
-      radial-gradient(80% 50% at 50% 106%, color-mix(in srgb, var(--tier) 60%, #FFFFFF) 0%, transparent 100%);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.75),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-      0 8px 16px -6px color-mix(in srgb, var(--tier) 75%, transparent);
+    height: 32px;
+    filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--tier) 55%, transparent));
+  }
+
+  .symbol-budget {
+    --symbol-top: #5FE6A8;
+    --symbol-bottom: #0B8F52;
+  }
+
+  .symbol-standard {
+    --symbol-top: #7DB8FF;
+    --symbol-bottom: #0B52D0;
+  }
+
+  .symbol-premium {
+    --symbol-top: #CFA4FF;
+    --symbol-bottom: #6D28C9;
+  }
+
+  .symbol-gas {
+    --symbol-top: #79D6FF;
+    --symbol-bottom: #0675B5;
+  }
+
+  .dark .symbol-budget {
+    --symbol-top: #A5F7CF;
+    --symbol-bottom: #22B573;
+  }
+
+  .dark .symbol-standard {
+    --symbol-top: #B9D8FF;
+    --symbol-bottom: #4A90FF;
+  }
+
+  .dark .symbol-premium {
+    --symbol-top: #E6CFFF;
+    --symbol-bottom: #A463FB;
+  }
+
+  .dark .symbol-gas {
+    --symbol-top: #BFEAFF;
+    --symbol-bottom: #2BB0F3;
   }
 
   .fare-profit {
@@ -600,7 +628,7 @@
     letter-spacing: -0.02em;
   }
 
-  /* The gas cost below the fares, with the same orb and price. */
+  /* The gas cost below the fares, with the same kind of symbol and price. */
   .gas {
     --tier: var(--gas);
     --light: 120% 150% at 0% 20%;
@@ -728,9 +756,9 @@
       column-gap: 8px;
     }
 
-    .fare-orb {
+    .symbol {
       width: 32px;
-      height: 32px;
+      height: 28px;
     }
 
     .fare-price {
@@ -745,7 +773,7 @@
     --fare-glow: 14%;
   }
 
-  .tile-empty :is(.fare-orb, .trip) {
+  .tile-empty :is(.symbol, .trip) {
     opacity: 0.6;
   }
 

@@ -1,4 +1,5 @@
-import { DropoffIcon, FuelIcon, HomeIcon, PickupIcon } from './icons';
+import { DropoffIcon, HomeIcon, PickupIcon } from './icons';
+import LitSymbol from './LitSymbol';
 import Price from './Price';
 import { formatCurrency, formatMiles } from '../utils/format';
 
@@ -67,9 +68,7 @@ function GasCost({ rideDetails, isManual }) {
             <div className={`gas ${rideDetails ? '' : 'tile-empty'}`}>
                 <dl className="flex items-center gap-3">
                     <dt className="flex min-w-0 flex-1 items-center gap-3">
-                        <span aria-hidden="true" className="fare-orb">
-                            <FuelIcon size={18} />
-                        </span>
+                        <LitSymbol name="gas" />
                         <span className="min-w-0">
                             <span className="block text-name font-semibold tracking-[-0.01em]">{label}</span>
                             <span className="gas-label block">{detail}</span>
@@ -117,7 +116,7 @@ export function GasCostSkeleton() {
     return (
         <div aria-hidden="true" className="gas tile-empty shimmer">
             <div className="flex items-center gap-3">
-                <span className="skeleton size-[38px] shrink-0" />
+                <span className="skeleton mx-[3px] size-8 shrink-0 rounded-xl" />
                 <span className="flex flex-1 flex-col gap-1.5">
                     <span className="skeleton h-3.5 w-24" />
                     <span className="skeleton h-3 w-40" />
