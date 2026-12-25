@@ -113,7 +113,7 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
 
             {summary}
 
-            <ul aria-label="Pricing options" className="field rounded-[24px] px-4 py-1">
+            <ul aria-label="Pricing options" className="@container flex flex-col gap-2.5">
                 {prices.map((option) => (
                     <PriceOption
                         key={option.name}

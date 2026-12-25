@@ -15,6 +15,12 @@ export function formatCurrency(amount) {
     return currencyFormat.format(amount);
 }
 
+/** 36.6 → { whole: "$36", cents: ".60" }, to show the cents smaller */
+export function splitCurrency(amount) {
+    const text = formatCurrency(amount);
+    return { whole: text.slice(0, -3), cents: text.slice(-3) };
+}
+
 /** 22.43 → "22.4 mi" */
 export function formatMiles(miles) {
     return `${milesFormat.format(miles)} mi`;

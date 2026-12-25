@@ -14,10 +14,6 @@
   --color-muted: var(--muted);
   --color-soft: var(--soft);
   --color-subtle: var(--subtle);
-  --color-profit: var(--profit);
-  --color-tier-budget: var(--tier-budget);
-  --color-tier-standard: var(--tier-standard);
-  --color-tier-premium: var(--tier-premium);
 }
 
 /* ---------- Design tokens ---------- */
@@ -53,6 +49,14 @@
   --pin-start: #0062E6;
   --pin-end: #8E44EC;
   --profit: #0B6B39;
+
+  /* Fare tiles: how strongly the tier color tints the glass, glows and shades the orb. */
+  --fare-tint: 22%;
+  --fare-base: 7%;
+  --fare-glow: 55%;
+  --fare-orb: 94%;
+  --fare-chip: rgba(255, 255, 255, 0.66);
+  --fare-gloss: rgba(255, 255, 255, 0.6);
 
   /* Liquid-edge glass: clear tint, light blur, lit 1px rim. */
   --glass-bg: rgba(255, 255, 255, 0.24);
@@ -96,6 +100,13 @@
   --pin-end: #A55EF5;
   --profit: #4ADE80;
 
+  --fare-tint: 26%;
+  --fare-base: 12%;
+  --fare-glow: 60%;
+  --fare-orb: 66%;
+  --fare-chip: rgba(5, 9, 15, 0.42);
+  --fare-gloss: rgba(255, 255, 255, 0.1);
+
   --glass-bg: rgba(22, 27, 38, 0.34);
   --glass-solid: rgba(22, 27, 38, 0.96);
   --glass-blur: blur(9px) saturate(190%);
@@ -129,7 +140,8 @@
   }
 
   /* The lit edge: a 1px gradient ring drawn by a masked pseudo-element. */
-  .glass::before {
+  .glass::before,
+  .fare::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -293,6 +305,130 @@
     border: 2.5px solid var(--line);
     border-top-color: var(--accent-ink);
     animation: spin 800ms linear infinite;
+  }
+
+  /* One fare: a glass tile lit from its orb in the tier color (--tier). */
+  .fare {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    min-height: 76px;
+    padding: 12px 18px 12px 14px;
+    border-radius: 24px;
+    background-color: color-mix(in srgb, var(--tier) var(--fare-base), var(--field-bg));
+    background-image:
+      linear-gradient(180deg, var(--fare-gloss) 0%, rgba(255, 255, 255, 0) 55%),
+      radial-gradient(85% 190% at 0% 60%, color-mix(in srgb, var(--tier) var(--fare-tint), transparent) 0%, transparent 100%);
+    box-shadow:
+      inset 0 1px 1px var(--fare-gloss),
+      inset 0 -16px 24px -18px color-mix(in srgb, var(--tier) var(--fare-glow), transparent),
+      0 12px 24px -16px color-mix(in srgb, var(--tier) var(--fare-glow), transparent);
+  }
+
+  .fare::before {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tier) 55%, #FFFFFF) 0%,
+      color-mix(in srgb, var(--tier) 30%, transparent) 34%,
+      color-mix(in srgb, var(--tier) 12%, transparent) 64%,
+      color-mix(in srgb, var(--tier) 50%, transparent) 100%
+    );
+  }
+
+  .fare-orb {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    color: #FFFFFF;
+    background-color: color-mix(in srgb, var(--tier) var(--fare-orb), #000000);
+    background-image:
+      radial-gradient(75% 50% at 50% 4%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.08) 75%, transparent 100%),
+      radial-gradient(80% 50% at 50% 106%, color-mix(in srgb, var(--tier) 60%, #FFFFFF) 0%, transparent 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.75),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 8px 16px -6px color-mix(in srgb, var(--tier) 75%, transparent);
+  }
+
+  .fare-profit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px 2px 7px;
+    border-radius: 999px;
+    background-color: var(--fare-chip);
+    color: var(--profit);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fare-loss {
+    color: var(--danger-ink);
+  }
+
+  /* A price too long for the row moves to its own line. */
+  .fare-price {
+    margin-left: auto;
+    white-space: nowrap;
+    font-size: 32px;
+    line-height: 36px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fare-cents {
+    color: var(--muted);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* Phones */
+  @container (max-width: 340px) {
+    .fare {
+      column-gap: 12px;
+      padding-inline: 12px 14px;
+    }
+
+    .fare-orb {
+      width: 42px;
+      height: 42px;
+    }
+
+    .fare-price {
+      font-size: 27px;
+    }
+
+    .fare-cents {
+      font-size: 18px;
+    }
+  }
+
+  /* Before the first estimate: the same tile with the light turned down. */
+  .fare-empty {
+    --fare-tint: 9%;
+    --fare-base: 3%;
+    --fare-glow: 14%;
+  }
+
+  .fare-empty .fare-orb {
+    opacity: 0.6;
+  }
+
+  .fare-empty .fare-price {
+    color: var(--subtle);
+    font-size: 24px;
+    font-weight: 500;
   }
 
   /* One sweep of light across a glass card when new content lands. */
