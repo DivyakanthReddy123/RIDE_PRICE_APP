@@ -48,6 +48,7 @@
   --tier-premium: #8E44EC;
   --pin-start: #0062E6;
   --pin-end: #8E44EC;
+  --route-line: #0062E6;
   --profit: #0B6B39;
 
   /* Fare tiles: how strongly the tier color tints the glass, glows and shades the orb. */
@@ -99,6 +100,7 @@
   --tier-premium: #C084FC;
   --pin-start: #2F80FF;
   --pin-end: #A55EF5;
+  --route-line: #60A5FA;
   --profit: #4ADE80;
 
   --fare-tint: 26%;
