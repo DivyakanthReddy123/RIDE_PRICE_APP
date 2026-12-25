@@ -25,10 +25,16 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
 
             const autocomplete = new places.Autocomplete(input, AUTOCOMPLETE_OPTIONS);
             autocomplete.addListener("place_changed", () => {
-                const place = autocomplete.getPlace();
-                if (place?.formatted_address) {
-                    setInputs((prev) => ({ ...prev, [field]: place.formatted_address }));
-                }
+                const { name, formatted_address: address } = autocomplete.getPlace() ?? {};
+                if (!address) return;
+
+                // Keep the place's name: the airport fee looks for "airport" in it.
+                const picked = !name || address.includes(name) ? address : `${name}, ${address}`;
+                setInputs((prev) => ({
+                    ...prev,
+                    [field]: picked,
+                    pickedAddresses: [...prev.pickedAddresses, picked],
+                }));
             });
             autocompleteRefs.current[field] = autocomplete;
         };

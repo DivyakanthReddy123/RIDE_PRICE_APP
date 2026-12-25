@@ -13,10 +13,11 @@ function cleanAddress(addr) {
 /**
  * Owns the ride form state and turns it into a price estimate.
  *
- * The ride request (or the manual start/destination) is normalized with
- * Gemini through the app's server function, then priced either from the
- * manual distance or from Google Maps directions, including the home legs
- * used for "My Gas Cost".
+ * The ride request (or a typed start/destination) is normalized with Gemini
+ * through the app's server function. Addresses picked from Google's
+ * suggestions skip that step. The ride is then priced either from the manual
+ * distance or from Google Maps directions, including the home legs used for
+ * "My Gas Cost".
  *
  * @param {object} options
  * @param {boolean} options.isMapsScriptLoaded Whether the Google Maps API is ready.
@@ -26,6 +27,7 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
         rideText: '',
         startPointInput: '',
         destinationInput: '',
+        pickedAddresses: [],  // chosen from Google's suggestions, so already complete
         manualDistance: '',   // NEW
         gasPrice: '3.50',
         mileage: '20',
@@ -60,10 +62,13 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
             // --------------------
             let aiResponse = { start: null, end: null, time: null };
 
+            // Only typed places, such as "airport", need the AI.
+            const isTyped = (address) => address && !inputs.pickedAddresses.includes(address);
+
             if (inputs.rideText) {
                 aiResponse = await getRideDetailsFromAI(inputs.rideText);
                 console.log("Raw response from LLM (rideText):", aiResponse);
-            } else if (inputs.startPointInput || inputs.destinationInput) {
+            } else if (isTyped(inputs.startPointInput) || isTyped(inputs.destinationInput)) {
                 const fakeSentence = `Need a ride from ${inputs.startPointInput || "somewhere"} to ${inputs.destinationInput || "somewhere"}`;
                 aiResponse = await getRideDetailsFromAI(fakeSentence);
                 console.log("Raw response from LLM (manual inputs):", aiResponse);
