@@ -5,6 +5,20 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+  /* Type scale: all text in the app has one of these sizes. */
+  --text-price: 26px;
+  --text-price--line-height: 30px;
+  --text-title: 18px;
+  --text-title--line-height: 24px;
+  --text-name: 15px;
+  --text-name--line-height: 20px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-small: 12px;
+  --text-small--line-height: 16px;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
 }
 
 /* Semantic colours as Tailwind utilities (text-ink, bg-page, …); values switch per theme. */
@@ -194,8 +208,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border-radius: 999px;
     color: #FFFFFF;
     background-color: #0062E6;
@@ -226,6 +240,18 @@
     opacity: 0.85;
   }
 
+  .field-text {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  .field-number {
+    width: 100%;
+    height: 40px;
+    border-radius: 14px;
+    font-weight: 600;
+  }
+
   /* Number fields without browser spinners (values are typed). */
   .field input[type="number"] {
     -moz-appearance: textfield;
@@ -243,8 +269,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: 999px;
     border: 1px solid var(--field-border);
     background-color: var(--field-bg);
@@ -268,8 +294,8 @@
     height: 36px;
     border-radius: 999px;
     color: #03314D;
-    font-size: 15px;
-    line-height: 20px;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     font-weight: 600;
     cursor: pointer;
     background-image:
@@ -380,12 +406,12 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
     background-color: var(--ai-bg);
     color: var(--ai-ink);
-    font-size: 12px;
-    line-height: 18px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 600;
   }
 
@@ -393,14 +419,14 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    padding: 5px 12px;
+    padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid var(--chip-border);
     background: var(--chip-bg) border-box;
     box-shadow: var(--chip-shadow);
     color: var(--chip-ink);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 500;
   }
 
@@ -409,8 +435,8 @@
     border-radius: 16px;
     background-color: var(--danger-bg);
     color: var(--danger-ink);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     font-weight: 500;
   }
 
@@ -420,7 +446,7 @@
   .gas {
     position: relative;
     overflow: hidden;
-    border-radius: 24px;
+    border-radius: 20px;
     background-color: color-mix(in srgb, var(--tier) var(--fare-base), var(--field-bg));
     background-image:
       linear-gradient(180deg, var(--fare-gloss) 0%, rgba(255, 255, 255, 0) 55%),
@@ -442,15 +468,17 @@
     );
   }
 
-  /* One fare in a row: orb, name and profit, price. */
+  /* One fare in a row: orb, name and profit, price. The three share any height
+     that is left over in the card. */
   .fare {
     --light: 85% 190% at 0% 60%;
     display: flex;
+    flex: 1 0 auto;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 14px;
-    min-height: 76px;
-    padding: 12px 18px 12px 14px;
+    gap: 4px 12px;
+    min-height: 54px;
+    padding: 7px 16px 7px 10px;
   }
 
   .fare-orb {
@@ -458,8 +486,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 46px;
-    height: 46px;
+    width: 38px;
+    height: 38px;
     border-radius: 999px;
     color: #FFFFFF;
     background-color: color-mix(in srgb, var(--tier) var(--fare-orb), #000000);
@@ -476,12 +504,12 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 9px 2px 7px;
+    padding: 1px 8px 1px 6px;
     border-radius: 999px;
     background-color: var(--fare-chip);
     color: var(--profit);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -494,8 +522,8 @@
   .fare-price {
     margin-left: auto;
     white-space: nowrap;
-    font-size: 32px;
-    line-height: 36px;
+    font-size: var(--text-price);
+    line-height: var(--text-price--line-height);
     font-weight: 700;
     letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
@@ -503,7 +531,7 @@
 
   .fare-cents {
     color: var(--muted);
-    font-size: 20px;
+    font-size: 0.64em;
     font-weight: 600;
     letter-spacing: -0.02em;
   }
@@ -512,13 +540,13 @@
   .gas {
     --tier: var(--gas);
     --light: 120% 150% at 0% 20%;
-    padding: 14px 18px 15px 14px;
+    padding: 8px 16px 10px 10px;
   }
 
   .gas-label {
     color: var(--gas-label);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 500;
   }
 
@@ -527,19 +555,19 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 2px 16px;
-    margin-top: 10px;
+    margin-top: 8px;
     padding-left: 4px;
   }
 
   .gas-totals > div {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
 
   .gas-totals dd {
-    font-size: 15px;
-    line-height: 20px;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     font-weight: 700;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
@@ -549,9 +577,9 @@
      the miles over each part. The last part also holds the final stop, so it
      starts one stop wider and all three lines come out equally long. */
   .trip {
-    --stop: 30px;
+    --stop: 26px;
     display: flex;
-    margin: 12px 0 0 2px;
+    margin: 8px 0 0 2px;
   }
 
   .trip-leg {
@@ -588,12 +616,12 @@
     flex: 1 1 0;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
     padding: 0 5px calc(var(--stop) / 2 - 1.5px);
     color: var(--gas-label);
-    font-size: 13px;
-    line-height: 16px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 600;
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -620,52 +648,50 @@
 
   /* Phones */
   @container (max-width: 340px) {
-    .fare {
-      column-gap: 12px;
-      padding-inline: 12px 14px;
-    }
-
-    .gas {
-      padding-inline: 12px 14px;
-    }
-
-    .trip {
-      --stop: 28px;
-    }
-
     .trip-miles {
       padding-inline: 3px;
     }
+  }
+
+  /* The smallest phones: the price still fits beside the name. */
+  @container (max-width: 270px) {
+    .fare,
+    .gas {
+      padding-inline: 8px 10px;
+    }
+
+    .fare {
+      column-gap: 8px;
+    }
 
     .fare-orb {
-      width: 42px;
-      height: 42px;
+      width: 32px;
+      height: 32px;
     }
 
     .fare-price {
-      font-size: 27px;
-    }
-
-    .fare-cents {
-      font-size: 18px;
+      font-size: 22px;
     }
   }
 
-  /* Before the first estimate: the same tile with the light turned down. */
-  .fare-empty {
+  /* Before the first estimate: the same tiles with the light turned down. */
+  .tile-empty {
     --fare-tint: 9%;
     --fare-base: 3%;
     --fare-glow: 14%;
   }
 
-  .fare-empty .fare-orb {
+  .tile-empty :is(.fare-orb, .trip) {
     opacity: 0.6;
   }
 
-  .fare-empty .fare-price {
+  .tile-empty .fare-price {
     color: var(--subtle);
-    font-size: 24px;
     font-weight: 500;
+  }
+
+  .tile-empty .trip-miles::after {
+    animation: none;
   }
 
   /* Placeholders while a quote loads, with light sweeping across them. */
@@ -745,10 +771,10 @@
     flex: 1 1 0;
     align-items: center;
     justify-content: center;
-    height: 44px;
+    height: 40px;
     border-radius: 999px;
     color: var(--soft);
-    font-size: 15px;
+    font-size: var(--text-body);
     font-weight: 500;
     cursor: pointer;
     transition: color 150ms ease-out;
@@ -784,13 +810,13 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 54px;
+    height: 48px;
     padding: 0 20px;
     border-radius: 999px;
     border: 1.5px solid rgba(26, 138, 204, 0.9);
     color: #03314D;
-    font-size: 17px;
-    line-height: 22px;
+    font-size: var(--text-name);
+    line-height: var(--text-name--line-height);
     font-weight: 600;
     cursor: pointer;
     background-color: #74CCF4;
@@ -872,6 +898,24 @@
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     pointer-events: none;
+  }
+
+  /* Fingers need bigger targets, and iPhones zoom into fields with text smaller
+     than 16px. */
+  @media (pointer: coarse) {
+    .field-text {
+      font-size: 16px;
+    }
+
+    .field-number,
+    .segmented label {
+      height: 44px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+    }
   }
 
   /* Shine: what lights up the main action (see useShine). --lit goes from 0 at

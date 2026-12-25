@@ -12,7 +12,7 @@ function CalculateButton({ isLoading, onClick }) {
                 <span aria-hidden="true" className="shine-band" />
                 <span className="btn-pill-label">
                     {isLoading ? 'Calculating…' : 'Calculate price'}
-                    {!isLoading && <ArrowRightIcon size={18} />}
+                    {!isLoading && <ArrowRightIcon size={17} />}
                 </span>
             </button>
         </div>

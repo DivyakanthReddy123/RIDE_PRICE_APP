@@ -104,10 +104,10 @@ function RouteMap({ directions, theme, className = '' }) {
     }, [directions, theme]);
 
     return (
-        <figure className={`glass @container m-0 rounded-[30px] p-2 ${className}`}>
+        <figure className={`glass @container m-0 rounded-[28px] p-2 ${className}`}>
             <div
                 ref={frameRef}
-                className="relative h-[clamp(220px,28.6cqw,320px)] overflow-hidden rounded-[22px] bg-[var(--field-bg)]"
+                className="relative h-[clamp(220px,28.6cqw,320px)] overflow-hidden rounded-[20px] bg-[var(--field-bg)]"
             />
             <figcaption className="sr-only">Driving route from the pickup to the drop-off</figcaption>
         </figure>

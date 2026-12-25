@@ -1,4 +1,4 @@
-import GasCost from './GasCost';
+import GasCost, { GasCostSkeleton } from './GasCost';
 import { DropoffIcon, PickupIcon } from './icons';
 import PriceOption, { PriceOptionSkeleton } from './PriceOption';
 import { formatMiles, formatMinutes } from '../utils/format';
@@ -10,28 +10,42 @@ const EMPTY_TIERS = [
     { name: 'Premium', color: 'purple' },
 ];
 
-function RouteStop({ label, pinColor, icon, children }) {
+function RouteStop({ label, pinColor, icon, address }) {
     return (
-        <li className="flex items-center gap-3 text-base leading-[22px] font-semibold">
+        <li className="flex items-center gap-2.5 text-body font-semibold">
             <span
                 aria-hidden="true"
-                className="flex size-6 shrink-0 items-center justify-center rounded-full text-white"
+                className={`flex size-5 shrink-0 items-center justify-center rounded-full text-white ${address ? '' : 'opacity-60'}`}
                 style={{ backgroundColor: pinColor }}
             >
                 {icon}
             </span>
-            <span className="min-w-0 break-words">
-                <span className="sr-only">{label}: </span>
-                {children}
-            </span>
+            {address ? (
+                <span className="min-w-0 break-words">
+                    <span className="sr-only">{label}: </span>
+                    {address}
+                </span>
+            ) : (
+                <span className="font-medium text-subtle">{label}</span>
+            )}
         </li>
+    );
+}
+
+/** The two ends of the ride, or only their names before the first estimate. */
+function Route({ start, end }) {
+    return (
+        <ol aria-label="Route" className="flex flex-col gap-1.5">
+            <RouteStop label="Pickup" pinColor="var(--pin-start)" icon={<PickupIcon size={10} />} address={start} />
+            <RouteStop label="Drop-off" pinColor="var(--pin-end)" icon={<DropoffIcon size={10} />} address={end} />
+        </ol>
     );
 }
 
 /**
  * The quote beside the form: the route, the three fares with their profit,
- * and the gas costs behind them. Shows an empty, loading or error state when
- * there is no estimate yet.
+ * and the gas costs behind them. Everything is in place before the first
+ * estimate, so the card keeps its height when the numbers arrive.
  */
 function QuoteCard({ data, isLoading, error, className = '' }) {
     const rideDetails = data?.rideDetails;
@@ -48,30 +62,23 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
     let summary = null;
     if (isLoading) {
         summary = (
-            <div role="status" className="shimmer flex flex-col gap-4 rounded-[18px]">
+            <div role="status" className="shimmer flex flex-col gap-3 rounded-xl">
                 <span className="sr-only">Working out the price…</span>
-                <div className="flex flex-col gap-2.5">
-                    <span className="skeleton h-6 w-4/5" />
-                    <span className="skeleton h-6 w-3/5" />
+                <div className="flex flex-col gap-1.5">
+                    <span className="skeleton h-5 w-4/5" />
+                    <span className="skeleton h-5 w-3/5" />
                 </div>
                 <div className="flex gap-1.5">
-                    <span className="skeleton h-[30px] w-[68px]" />
-                    <span className="skeleton h-[30px] w-[68px]" />
-                    <span className="skeleton h-[30px] w-[104px]" />
+                    <span className="skeleton h-[26px] w-16" />
+                    <span className="skeleton h-[26px] w-16" />
+                    <span className="skeleton h-[26px] w-24" />
                 </div>
             </div>
         );
     } else if (rideDetails) {
         summary = (
             <>
-                <ol aria-label="Route" className="flex flex-col gap-2.5">
-                    <RouteStop label="Pickup" pinColor="var(--pin-start)" icon={<PickupIcon size={11} />}>
-                        {rideDetails.startPointText}
-                    </RouteStop>
-                    <RouteStop label="Drop-off" pinColor="var(--pin-end)" icon={<DropoffIcon size={11} />}>
-                        {rideDetails.endPointText}
-                    </RouteStop>
-                </ol>
+                <Route start={rideDetails.startPointText} end={rideDetails.endPointText} />
                 <ul aria-label="Trip details" className="flex flex-wrap gap-1.5">
                     <li className="chip">{formatMiles(rideDetails.displayDistance)}</li>
                     <li className="chip">{isManual ? 'Manual distance' : formatMinutes(rideDetails.displayTime)}</li>
@@ -81,9 +88,10 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
         );
     } else if (!error) {
         summary = (
-            <p className="text-[15px] leading-[22px] text-muted">
-                Enter a ride request or a route to see the fares.
-            </p>
+            <>
+                <Route />
+                <p className="text-body text-muted">Enter a ride request or a route to see the fares.</p>
+            </>
         );
     }
 
@@ -91,13 +99,13 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
         <article
             aria-labelledby="quote-title"
             aria-busy={isLoading}
-            className={`glass flex flex-col gap-4 rounded-[32px] p-5 ${className}`}
+            className={`glass flex flex-col gap-3 rounded-[28px] p-[18px] ${className}`}
         >
             {/* A single sweep of light each time a new estimate lands. */}
             {rideDetails && <span aria-hidden="true" className="glass-sweep" />}
 
-            <div className="flex items-center justify-between gap-3">
-                <h2 id="quote-title" className="text-[22px] leading-7 font-bold tracking-[-0.02em]">
+            <div className="flex min-h-[26px] items-center justify-between gap-3">
+                <h2 id="quote-title" className="text-title font-bold tracking-[-0.015em]">
                     Quote
                 </h2>
                 {rideDetails && (
@@ -113,33 +121,37 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
 
             {summary}
 
-            {/* The key replays the reveal whenever the fares change. */}
-            <ul
-                key={prices.map(({ price }) => price).join()}
-                aria-label="Pricing options"
-                className="@container flex flex-col gap-2.5"
-            >
-                {prices.map((option, index) =>
-                    isLoading ? (
-                        <PriceOptionSkeleton key={option.name} color={option.color} />
-                    ) : (
-                        <PriceOption
-                            key={option.name}
-                            name={option.name}
-                            color={option.color}
-                            index={index}
-                            price={option.price}
-                            profit={option.price != null && gasCost != null ? option.price - gasCost : null}
-                        />
-                    )
-                )}
-            </ul>
+            <div className="@container flex grow flex-col gap-2">
+                {/* The key replays the reveal whenever the fares change. */}
+                <ul
+                    key={prices.map(({ price }) => price).join()}
+                    aria-label="Pricing options"
+                    className="flex grow flex-col gap-2"
+                >
+                    {prices.map((option, index) =>
+                        isLoading ? (
+                            <PriceOptionSkeleton key={option.name} color={option.color} />
+                        ) : (
+                            <PriceOption
+                                key={option.name}
+                                name={option.name}
+                                color={option.color}
+                                index={index}
+                                price={option.price}
+                                profit={option.price != null && gasCost != null ? option.price - gasCost : null}
+                            />
+                        )
+                    )}
+                </ul>
 
-            {rideDetails && (
-                <div className="rise-in" style={{ '--i': prices.length - 1 }}>
-                    <GasCost rideDetails={rideDetails} isManual={isManual} />
-                </div>
-            )}
+                {isLoading ? (
+                    <GasCostSkeleton />
+                ) : (
+                    <div className={rideDetails ? 'rise-in' : ''} style={{ '--i': prices.length - 1 }}>
+                        <GasCost rideDetails={rideDetails} isManual={isManual} />
+                    </div>
+                )}
+            </div>
         </article>
     );
 }
