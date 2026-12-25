@@ -38,9 +38,6 @@
   --theme-pill-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
   --ai-bg: rgba(162, 89, 255, 0.14);
   --ai-ink: #6B2FD6;
-  --accent-bg: rgba(0, 98, 230, 0.1);
-  --accent-border: rgba(255, 255, 255, 0.85);
-  --accent-ink: #0050BD;
   --chip-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(205, 230, 252, 0.95) 100%);
   --chip-border: rgba(38, 124, 200, 0.32);
   --chip-ink: #17395C;
@@ -64,6 +61,13 @@
   --fare-chip: rgba(255, 255, 255, 0.66);
   --fare-gloss: rgba(255, 255, 255, 0.6);
   --skeleton: rgba(15, 23, 42, 0.1);
+
+  /* Gas tile: sky glass, with the drive from home as a line of stops. */
+  --gas: #0284C7;
+  --gas-label: #4A5568;
+  --gas-line: rgba(2, 132, 199, 0.55);
+  --gas-stop: rgba(255, 255, 255, 0.8);
+  --gas-stop-ink: #075985;
 
   /* Liquid-edge glass: clear tint, light blur, lit 1px rim. */
   --glass-bg: rgba(255, 255, 255, 0.24);
@@ -102,9 +106,6 @@
   --theme-pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   --ai-bg: rgba(192, 132, 252, 0.16);
   --ai-ink: #D8B4FE;
-  --accent-bg: rgba(47, 128, 255, 0.16);
-  --accent-border: rgba(96, 165, 250, 0.28);
-  --accent-ink: #93C5FD;
   --chip-bg: linear-gradient(180deg, rgba(148, 197, 253, 0.24) 0%, rgba(59, 130, 246, 0.16) 100%);
   --chip-border: rgba(147, 197, 253, 0.32);
   --chip-ink: #E1EDFC;
@@ -127,6 +128,12 @@
   --fare-chip: rgba(5, 9, 15, 0.42);
   --fare-gloss: rgba(255, 255, 255, 0.1);
   --skeleton: rgba(255, 255, 255, 0.11);
+
+  --gas: #38BDF8;
+  --gas-label: #D6DDE7;
+  --gas-line: rgba(125, 211, 252, 0.55);
+  --gas-stop: rgba(255, 255, 255, 0.12);
+  --gas-stop-ink: #BAE6FD;
 
   --glass-bg: rgba(22, 27, 38, 0.34);
   --glass-solid: rgba(22, 27, 38, 0.96);
@@ -168,7 +175,8 @@
 
   /* The lit edge: a 1px gradient ring drawn by a masked pseudo-element. */
   .glass::before,
-  .fare::before {
+  .fare::before,
+  .gas::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -396,43 +404,6 @@
     font-weight: 500;
   }
 
-  /* Gas cost and mileage tiles under the fares; the accent one drives profit. */
-  .stat {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    padding: 10px;
-    border-radius: 18px;
-    border: 1px solid var(--field-border);
-    background-color: var(--field-bg);
-  }
-
-  .stat dt {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-  }
-
-  .stat dd {
-    margin: 0;
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .stat-accent {
-    border-color: var(--accent-border);
-    background-color: var(--accent-bg);
-  }
-
-  .stat-accent dt {
-    color: var(--accent-ink);
-  }
-
   .alert {
     padding: 10px 14px;
     border-radius: 16px;
@@ -443,28 +414,25 @@
     font-weight: 500;
   }
 
-  /* One fare: a glass tile lit from its orb in the tier color (--tier). */
-  .fare {
+  /* The glass tiles of the quote, lit from their orb (--light) in the color of
+     the fare or the gas (--tier). */
+  .fare,
+  .gas {
     position: relative;
     overflow: hidden;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 14px;
-    min-height: 76px;
-    padding: 12px 18px 12px 14px;
     border-radius: 24px;
     background-color: color-mix(in srgb, var(--tier) var(--fare-base), var(--field-bg));
     background-image:
       linear-gradient(180deg, var(--fare-gloss) 0%, rgba(255, 255, 255, 0) 55%),
-      radial-gradient(85% 190% at 0% 60%, color-mix(in srgb, var(--tier) var(--fare-tint), transparent) 0%, transparent 100%);
+      radial-gradient(var(--light), color-mix(in srgb, var(--tier) var(--fare-tint), transparent) 0%, transparent 100%);
     box-shadow:
       inset 0 1px 1px var(--fare-gloss),
       inset 0 -16px 24px -18px color-mix(in srgb, var(--tier) var(--fare-glow), transparent),
       0 12px 24px -16px color-mix(in srgb, var(--tier) var(--fare-glow), transparent);
   }
 
-  .fare::before {
+  .fare::before,
+  .gas::before {
     background: linear-gradient(
       135deg,
       color-mix(in srgb, var(--tier) 55%, #FFFFFF) 0%,
@@ -472,6 +440,17 @@
       color-mix(in srgb, var(--tier) 12%, transparent) 64%,
       color-mix(in srgb, var(--tier) 50%, transparent) 100%
     );
+  }
+
+  /* One fare in a row: orb, name and profit, price. */
+  .fare {
+    --light: 85% 190% at 0% 60%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    min-height: 76px;
+    padding: 12px 18px 12px 14px;
   }
 
   .fare-orb {
@@ -529,11 +508,133 @@
     letter-spacing: -0.02em;
   }
 
+  /* The gas cost below the fares, with the same orb and price. */
+  .gas {
+    --tier: var(--gas);
+    --light: 120% 150% at 0% 20%;
+    padding: 14px 18px 15px 14px;
+  }
+
+  .gas-label {
+    color: var(--gas-label);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+  }
+
+  .gas-totals {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    margin-top: 10px;
+    padding-left: 4px;
+  }
+
+  .gas-totals > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .gas-totals dd {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The drive behind the gas cost: home, pickup, drop-off and home again, with
+     the miles over each part. The last part also holds the final stop, so it
+     starts one stop wider and all three lines come out equally long. */
+  .trip {
+    --stop: 30px;
+    display: flex;
+    margin: 12px 0 0 2px;
+  }
+
+  .trip-leg {
+    display: flex;
+    flex: 1 1 var(--stop);
+    align-items: flex-end;
+    min-width: 0;
+  }
+
+  .trip-leg:last-child {
+    flex-basis: calc(var(--stop) * 2);
+  }
+
+  .trip-stop {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--stop);
+    height: var(--stop);
+    border-radius: 999px;
+    color: #FFFFFF;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 4px 10px -3px rgba(0, 0, 0, 0.35);
+  }
+
+  .trip-home {
+    color: var(--gas-stop-ink);
+    background-color: var(--gas-stop);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 0 0 1px color-mix(in srgb, var(--gas) 38%, transparent);
+  }
+
+  .trip-miles {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 0 5px calc(var(--stop) / 2 - 1.5px);
+    color: var(--gas-label);
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The line of each part, drawn in driving order once the tile is in place. */
+  .trip-miles::after {
+    content: "";
+    align-self: stretch;
+    height: 3px;
+    border-radius: 999px;
+    background-image: repeating-linear-gradient(90deg, var(--gas-line) 0 5px, transparent 5px 10px);
+    clip-path: inset(0);
+    animation: trip-draw 450ms ease-in-out calc(950ms + var(--leg) * 400ms) both;
+  }
+
+  .trip-ride {
+    color: var(--ink);
+  }
+
+  .trip-ride::after {
+    background-image: linear-gradient(90deg, var(--pin-start), var(--pin-end));
+  }
+
   /* Phones */
   @container (max-width: 340px) {
     .fare {
       column-gap: 12px;
       padding-inline: 12px 14px;
+    }
+
+    .gas {
+      padding-inline: 12px 14px;
+    }
+
+    .trip {
+      --stop: 28px;
+    }
+
+    .trip-miles {
+      padding-inline: 3px;
     }
 
     .fare-orb {
@@ -899,6 +1000,10 @@
 
 @keyframes shimmer {
   to { transform: translateX(100%); }
+}
+
+@keyframes trip-draw {
+  from { clip-path: inset(0 100% 0 0); }
 }
 
 @keyframes rise-in {
