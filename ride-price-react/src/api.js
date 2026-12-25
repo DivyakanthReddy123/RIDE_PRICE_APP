@@ -2,7 +2,7 @@ export const HOME_ADDRESS = "YOUR_HOME_ADDRESS";
 
 // The Gemini model used for every request. Google shuts old models down, so
 // check https://ai.google.dev/gemini-api/docs/deprecations when this fails.
-const GEMINI_MODEL = "gemini-2.0-flash";
+const GEMINI_MODEL = "gemini-3.6-flash";
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 /**
