@@ -1,11 +1,52 @@
 export const HOME_ADDRESS = "YOUR_HOME_ADDRESS";
 
+// The Gemini model used for every request. Google shuts old models down, so
+// check https://ai.google.dev/gemini-api/docs/deprecations when this fails.
+const GEMINI_MODEL = "gemini-2.0-flash";
+const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+/**
+ * Sends one generateContent request and returns the JSON object Gemini
+ * replies with. Failures carry Google's own reason, e.g. "API key not valid".
+ */
+async function requestJsonFromGemini(payload, apiKey) {
+    if (!apiKey) {
+        throw new Error("The Gemini API key is missing. Set VITE_GEMINI_API_KEY and rebuild the app.");
+    }
+
+    const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+        const reason = await readGeminiErrorMessage(response);
+        throw new Error(`Gemini API request failed (Status: ${response.status})${reason ? `: ${reason}` : ""}`);
+    }
+
+    const result = await response.json();
+    try {
+        return JSON.parse(result.candidates[0].content.parts[0].text);
+    } catch {
+        throw new Error("Received invalid response from AI.");
+    }
+}
+
+// Google explains a failed request in the body as { error: { message } }.
+async function readGeminiErrorMessage(response) {
+    try {
+        const body = await response.json();
+        return body?.error?.message ?? "";
+    } catch {
+        return "";
+    }
+}
+
 //
 // Case 1: Full ride request (natural language)
 //
 export async function getRideDetailsFromAI(text, apiKey) {
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-    
     const systemPrompt = `  "instructions": [
         "You are an intelligent assistant for a ride-sharing app. Your task is to parse a user's ride request and return structured data as a JSON object.",
         "Follow these steps:",
@@ -79,29 +120,13 @@ export async function getRideDetailsFromAI(text, apiKey) {
         generationConfig: { responseMimeType: "application/json" }
     };
 
-    const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
-
-
-    if (!response.ok) throw new Error(`Gemini API request failed (Status: ${response.status})`);
-
-    const result = await response.json();
-    try {
-        return JSON.parse(result.candidates[0].content.parts[0].text);
-    } catch {
-        throw new Error("Received invalid response from AI.");
-    }
+    return requestJsonFromGemini(payload, apiKey);
 }
 
 //
 // Case 2: Expand short manual names ("triads", "amherst") into official addresses
 //
 export async function expandAddressesWithAI(start, end, apiKey) {
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-
     const systemPrompt = `
 You are an assistant that expands short or shorthand location names into official addresses in Buffalo, NY.
 
@@ -126,18 +151,5 @@ Example Output:
         generationConfig: { responseMimeType: "application/json" }
     };
 
-    const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) throw new Error(`Gemini API request failed (Status: ${response.status})`);
-
-    const result = await response.json();
-    try {
-        return JSON.parse(result.candidates[0].content.parts[0].text);
-    } catch {
-        throw new Error("Received invalid response from AI.");
-    }
+    return requestJsonFromGemini(payload, apiKey);
 }
