@@ -1,6 +1,7 @@
+import GasCost from './GasCost';
 import { DropoffIcon, PickupIcon } from './icons';
 import PriceOption, { PriceOptionSkeleton } from './PriceOption';
-import { formatCurrency, formatMiles, formatMinutes } from '../utils/format';
+import { formatMiles, formatMinutes } from '../utils/format';
 
 // The three fares, shown with dashes until the first estimate.
 const EMPTY_TIERS = [
@@ -8,15 +9,6 @@ const EMPTY_TIERS = [
     { name: 'Standard', color: 'blue' },
     { name: 'Premium', color: 'purple' },
 ];
-
-function Stat({ label, value, accent = false }) {
-    return (
-        <div className={accent ? 'stat stat-accent' : 'stat'}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-        </div>
-    );
-}
 
 function RouteStop({ label, pinColor, icon, children }) {
     return (
@@ -144,30 +136,8 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
             </ul>
 
             {rideDetails && (
-                <div className="rise-in flex flex-col gap-2" style={{ '--i': prices.length - 1 }}>
-                    {isManual ? (
-                        <dl className="flex gap-2">
-                            <Stat accent label="Gas cost" value={formatCurrency(rideDetails.totalGasCost)} />
-                        </dl>
-                    ) : (
-                        <dl className="flex gap-2">
-                            <Stat
-                                accent
-                                label="My gas cost"
-                                value={hasMyGasCost ? formatCurrency(rideDetails.myGasCost) : 'Not available'}
-                            />
-                            <Stat label="Old gas cost" value={formatCurrency(rideDetails.totalGasCost)} />
-                            <Stat
-                                label="Total miles"
-                                value={rideDetails.totalMilesWithHome > 0 ? formatMiles(rideDetails.totalMilesWithHome) : 'Not available'}
-                            />
-                        </dl>
-                    )}
-                    <p className="text-xs leading-[18px] text-muted">
-                        {isManual
-                            ? 'Gas cost covers the entered distance there and back.'
-                            : 'My gas cost includes the drive from home and back. Old gas cost is pickup to drop-off, doubled.'}
-                    </p>
+                <div className="rise-in" style={{ '--i': prices.length - 1 }}>
+                    <GasCost rideDetails={rideDetails} isManual={isManual} />
                 </div>
             )}
         </article>

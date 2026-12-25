@@ -222,6 +222,13 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
                 totalGasCost, // old doubled cost
                 myGasCost, // new cost with home legs
                 totalMilesWithHome,
+                // The miles of one drive, part by part (a round trip makes it
+                // twice), or null when the home legs lookup failed.
+                driveLegs: homeLegs && {
+                    homeToPickup: homeLegs.homeToStart,
+                    ride: distanceInMiles,
+                    dropoffToHome: homeLegs.endToHome,
+                },
             };
              
             console.log(tripDistance)
