@@ -47,7 +47,7 @@ export function PriceOptionSkeleton({ color }) {
                 <span className="skeleton h-3.5 w-20" />
                 <span className="skeleton h-3 w-24" />
             </span>
-            <span className="skeleton h-6 w-20" />
+            <span className="skeleton h-5 w-16" />
         </li>
     );
 }

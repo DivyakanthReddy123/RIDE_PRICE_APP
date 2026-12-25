@@ -7,8 +7,8 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 
   /* Type scale: all text in the app has one of these sizes. */
-  --text-price: 26px;
-  --text-price--line-height: 30px;
+  --text-price: 20px;
+  --text-price--line-height: 24px;
   --text-title: 18px;
   --text-title--line-height: 24px;
   --text-name: 15px;
@@ -762,7 +762,7 @@
     }
 
     .fare-price {
-      font-size: 22px;
+      font-size: 18px;
     }
   }
 

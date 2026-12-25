@@ -121,7 +121,7 @@ export function GasCostSkeleton() {
                     <span className="skeleton h-3.5 w-24" />
                     <span className="skeleton h-3 w-40" />
                 </span>
-                <span className="skeleton h-6 w-20" />
+                <span className="skeleton h-5 w-16" />
             </div>
             <span className="skeleton mt-6 h-3.5" />
             <span className="skeleton mt-6 h-3.5 w-2/5" />
