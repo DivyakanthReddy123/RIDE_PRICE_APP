@@ -10,16 +10,19 @@ const TIERS = {
 /**
  * One fare in the quote: a glass tile in the tier's color, with what is left
  * after gas and the price. `price` and `profit` are null before the first
- * estimate.
+ * estimate. `index` staggers the tiles as a new estimate rises in.
  */
-function PriceOption({ name, color, price = null, profit = null }) {
+function PriceOption({ name, color, index, price = null, profit = null }) {
     const { color: tierColor, Icon } = TIERS[color];
     const isEmpty = price == null;
     const isLoss = profit < 0;
     const { whole, cents } = splitCurrency(price ?? 0);
 
     return (
-        <li className={`fare ${isEmpty ? 'fare-empty' : ''}`} style={{ '--tier': tierColor }}>
+        <li
+            className={`fare ${isEmpty ? 'fare-empty' : 'rise-in'}`}
+            style={{ '--tier': tierColor, '--i': index }}
+        >
             <span aria-hidden="true" className="fare-orb">
                 <Icon size={21} />
             </span>
@@ -44,6 +47,20 @@ function PriceOption({ name, color, price = null, profit = null }) {
                     </span>
                 </span>
             )}
+        </li>
+    );
+}
+
+/** The same tile while the price is being worked out. */
+export function PriceOptionSkeleton({ color }) {
+    return (
+        <li aria-hidden="true" className="fare fare-empty shimmer" style={{ '--tier': TIERS[color].color }}>
+            <span className="skeleton size-[42px] shrink-0" />
+            <span className="flex flex-1 flex-col gap-2">
+                <span className="skeleton h-4 w-24" />
+                <span className="skeleton h-3.5 w-16" />
+            </span>
+            <span className="skeleton h-8 w-24" />
         </li>
     );
 }
