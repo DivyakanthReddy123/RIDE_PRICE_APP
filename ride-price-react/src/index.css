@@ -35,6 +35,7 @@
   --seg-thumb: rgba(255, 255, 255, 0.92);
   --seg-shadow: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(15, 23, 42, 0.14);
   --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.1);
+  --theme-pill-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
   --ai-bg: rgba(162, 89, 255, 0.14);
   --ai-ink: #6B2FD6;
   --accent-bg: rgba(0, 98, 230, 0.1);
@@ -94,6 +95,7 @@
   --seg-thumb: rgba(255, 255, 255, 0.16);
   --seg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
   --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --theme-pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   --ai-bg: rgba(192, 132, 252, 0.16);
   --ai-ink: #D8B4FE;
   --accent-bg: rgba(47, 128, 255, 0.16);
@@ -238,6 +240,124 @@
 
   .icon-btn:active {
     transform: scale(0.94);
+  }
+
+  /* The theme switch (see ThemeToggle). The pill itself has the night look,
+     .theme-day lies over it with the day look, and GSAP moves between them.
+     Its colors don't follow the theme, because it is the opposite of the page. */
+  .theme-pill {
+    position: relative;
+    flex-shrink: 0;
+    width: 60px;
+    height: 36px;
+    border-radius: 999px;
+    color: #03314D;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    background-image:
+      radial-gradient(90% 150% at 88% -10%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(100deg, #45BDF6 0%, #A6E0FC 50%, #E2F5FF 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      inset 0 -8px 14px -10px rgba(3, 105, 161, 0.55),
+      var(--theme-pill-shadow);
+    transition: transform 150ms ease-out;
+  }
+
+  .theme-pill:active {
+    transform: scale(0.95);
+  }
+
+  /* A bigger area to tap than the small pill on phones. */
+  .theme-pill::before {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+
+  .theme-day {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image:
+      radial-gradient(75% 130% at 8% -20%, rgba(125, 211, 252, 0.38) 0%, rgba(125, 211, 252, 0) 75%),
+      linear-gradient(100deg, #0F6BB0 0%, #0A4C80 52%, #052A45 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      inset 0 -8px 14px -10px rgba(0, 16, 32, 0.8);
+  }
+
+  .theme-moon,
+  .theme-sun {
+    position: absolute;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+  }
+
+  .theme-moon {
+    left: 6px;
+    color: #07466F;
+  }
+
+  .theme-sun {
+    right: 6px;
+    border-radius: 999px;
+    background-image: radial-gradient(circle at 36% 30%, #FFFDF3 0%, #FFE48F 48%, #FFC23D 100%);
+    box-shadow: 0 0 12px rgba(255, 206, 92, 0.6);
+  }
+
+  .theme-label {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .theme-label-night {
+    padding-left: 30px;
+  }
+
+  .theme-label-day {
+    padding-right: 30px;
+    color: #FFFFFF;
+  }
+
+  /* Wide enough for the name of the mode. */
+  @media (min-width: 480px) {
+    .theme-pill {
+      width: 160px;
+      height: 52px;
+    }
+
+    .theme-pill::before {
+      content: none;
+    }
+
+    .theme-moon,
+    .theme-sun {
+      width: 34px;
+      height: 34px;
+      margin-top: -17px;
+    }
+
+    .theme-moon {
+      left: 11px;
+    }
+
+    .theme-sun {
+      right: 9px;
+    }
+
+    .theme-label {
+      display: flex;
+    }
   }
 
   .badge-ai {
@@ -713,7 +833,8 @@
 }
 
 /* Theme switch: the browser cross-fades a picture of the old page into the new
-   page (see useTheme), and the sun or moon turns as it swaps. */
+   page (see useTheme). The pill plays its own change, so it is left out of the
+   fade: its old picture is hidden and the live one shows as it is. */
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
@@ -721,16 +842,16 @@
   animation-timing-function: ease-in-out;
 }
 
-.theme-icon {
-  view-transition-name: theme-icon;
+.theme-pill {
+  view-transition-name: theme-pill;
 }
 
-::view-transition-old(theme-icon) {
-  animation-name: theme-icon-out;
+::view-transition-old(theme-pill) {
+  display: none;
 }
 
-::view-transition-new(theme-icon) {
-  animation-name: theme-icon-in;
+::view-transition-new(theme-pill) {
+  animation: none;
 }
 
 .theme-changing,
@@ -773,12 +894,4 @@
 
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(14px); }
-}
-
-@keyframes theme-icon-out {
-  to { opacity: 0; transform: rotate(90deg) scale(0.5); }
-}
-
-@keyframes theme-icon-in {
-  from { opacity: 0; transform: rotate(-90deg) scale(0.5); }
 }
