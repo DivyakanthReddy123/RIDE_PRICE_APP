@@ -496,20 +496,50 @@
 }
 
 /* Static contour lines behind everything. Pre-coloured SVGs per theme: no
-   animation, cached by the browser, and the line width stays 1px at any size. */
+   animation, cached by the browser, and the line width stays 1px at any size.
+   Both files load up front, the unused one at size 0, so the lines are already
+   there when the theme changes. */
 .contour-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("/contour-light.svg");
+  background-image: url("/contour-light.svg"), url("/contour-dark.svg");
   background-repeat: no-repeat;
   background-position: top center;
-  background-size: max(100%, 1440px) auto;
+  background-size: max(100%, 1440px) auto, 0 0;
 }
 
 .dark .contour-bg {
-  background-image: url("/contour-dark.svg");
+  background-size: 0 0, max(100%, 1440px) auto;
+}
+
+/* Theme switch: the browser cross-fades a picture of the old page into the new
+   page (see useTheme), and the sun or moon turns as it swaps. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 350ms;
+  animation-timing-function: ease-in-out;
+}
+
+.theme-icon {
+  view-transition-name: theme-icon;
+}
+
+::view-transition-old(theme-icon) {
+  animation-name: theme-icon-out;
+}
+
+::view-transition-new(theme-icon) {
+  animation-name: theme-icon-in;
+}
+
+.theme-changing,
+.theme-changing *,
+.theme-changing ::before,
+.theme-changing ::after {
+  transition: none !important;
 }
 
 /* Glass falls back to a near-solid surface where blur is missing or unwanted. */
@@ -540,4 +570,12 @@
 
 @keyframes glass-sweep {
   to { transform: translateX(120%); }
+}
+
+@keyframes theme-icon-out {
+  to { opacity: 0; transform: rotate(90deg) scale(0.5); }
+}
+
+@keyframes theme-icon-in {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.5); }
 }

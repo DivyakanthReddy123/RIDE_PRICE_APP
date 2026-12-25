@@ -12,7 +12,7 @@ function ThemeToggle({ theme, onToggle }) {
             title={label}
             className="glass flex size-[60px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-transform duration-150 active:scale-95"
         >
-            {isDark ? <SunIcon size={22} /> : <MoonIcon size={22} />}
+            {isDark ? <SunIcon size={22} className="theme-icon" /> : <MoonIcon size={22} className="theme-icon" />}
         </button>
     );
 }

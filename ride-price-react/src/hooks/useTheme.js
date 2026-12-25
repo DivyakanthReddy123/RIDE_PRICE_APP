@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 const STORAGE_KEY = 'theme';
 const THEME_COLORS = { light: '#F5F7FA', dark: '#06080C' };
@@ -14,9 +15,29 @@ function readSavedTheme() {
 
 function applyTheme(theme) {
     const root = document.documentElement;
+    // Some controls animate their own colors, which would lag behind the page.
+    root.classList.add('theme-changing');
     root.classList.toggle('dark', theme === 'dark');
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
+    void root.offsetHeight; // Applies the new colors before those animations return.
+    root.classList.remove('theme-changing');
+}
+
+/**
+ * Runs a theme update as one fade of the whole page, so the background, cards
+ * and text change together. The timing is under "Theme switch" in index.css.
+ * Without browser support, or with reduced motion, the theme changes at once.
+ */
+function fadePage(update) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || prefersReducedMotion) {
+        update();
+        return;
+    }
+    const transition = document.startViewTransition(() => flushSync(update));
+    // Switching again mid-fade cuts this fade short, which rejects "ready".
+    transition.ready.catch(() => {});
 }
 
 /**
@@ -33,7 +54,8 @@ export function useTheme() {
         document.documentElement.classList.contains('dark') ? 'dark' : 'light'
     );
 
-    useEffect(() => {
+    // A layout effect, so the page has its new colors when the fade captures it.
+    useLayoutEffect(() => {
         applyTheme(theme);
     }, [theme]);
 
@@ -41,21 +63,24 @@ export function useTheme() {
     useEffect(() => {
         const media = window.matchMedia('(prefers-color-scheme: dark)');
         const handleChange = (event) => {
-            if (!readSavedTheme()) setTheme(event.matches ? 'dark' : 'light');
+            if (!readSavedTheme()) fadePage(() => setTheme(event.matches ? 'dark' : 'light'));
         };
         media.addEventListener('change', handleChange);
         return () => media.removeEventListener('change', handleChange);
     }, []);
 
     const toggleTheme = useCallback(() => {
-        const next = theme === 'dark' ? 'light' : 'dark';
-        try {
-            localStorage.setItem(STORAGE_KEY, next);
-        } catch {
-            // The choice just won't persist across visits.
-        }
-        setTheme(next);
-    }, [theme]);
+        fadePage(() => {
+            // Read from the page: a quick second click can come before a render.
+            const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            try {
+                localStorage.setItem(STORAGE_KEY, next);
+            } catch {
+                // The choice just won't persist across visits.
+            }
+            setTheme(next);
+        });
+    }, []);
 
     return { theme, toggleTheme };
 }
