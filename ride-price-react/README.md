@@ -1,12 +1,56 @@
-# React + Vite
+# Ride Price Calculator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Works out what to charge for a ride. Describe the trip in plain words ("North
+Campus to the airport at 10 am") or enter the pickup and drop-off. The app shows
+three price options, your gas cost and the route on a map.
 
-Currently, two official plugins are available:
+It is tuned for Buffalo, NY: short names such as "airport" or "north campus"
+become full addresses.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## How it works
 
-## Expanding the ESLint configuration
+1. The browser sends the ride request to `/api/parse-ride`, a server function.
+2. The function asks Gemini for the pickup, drop-off and time. The Gemini key
+   never reaches the browser.
+3. The browser gets the distance and route from Google Maps and calculates the
+   prices.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Getting started
+
+You need Node.js 20.19+ or 22.12+.
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Fill in both keys in `.env.local`, then start the app:
+
+```bash
+npm run dev
+```
+
+## API keys
+
+| Variable | Used by | Notes |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Server only | Create it in [Google AI Studio](https://aistudio.google.com/apikey). Never add a `VITE_` prefix: Vite puts `VITE_` variables in the page. |
+| `VITE_GOOGLE_MAPS_API_KEY` | Browser | Visible to visitors by design. In the Google Cloud console, restrict it to your site's addresses and to these APIs: Maps JavaScript, Places, Geocoding, Directions and Distance Matrix. |
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the app and `/api/parse-ride` locally |
+| `npm run build` | Builds the site into `dist/` |
+| `npm run preview` | Serves the build and `/api/parse-ride` locally |
+| `npm run lint` | Runs ESLint |
+
+## Deploying to Vercel
+
+1. Import the repository and set **Root Directory** to `ride-price-react`.
+2. In **Settings → Environment Variables**, add both variables from
+   `.env.example` for Production and Preview.
+3. Redeploy. Changed variables apply only to new deployments.
+
+Vercel turns `api/parse-ride.js` into a server function on its own.
