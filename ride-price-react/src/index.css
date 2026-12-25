@@ -91,6 +91,21 @@
   --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.3) 32%, rgba(255, 255, 255, 0.1) 62%, rgba(255, 255, 255, 0.75) 100%);
   --glass-sweep: rgba(255, 255, 255, 0.55);
 
+  /* The quieter glass button: clear with a hint of sky. */
+  --btn-glass-ink: #17395C;
+  --btn-glass-bg:
+    radial-gradient(55% 120% at 22% -35%, #FFFFFF 0%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(170, 217, 250, 0.62) 100%);
+  --btn-glass-rim: linear-gradient(135deg, #FFFFFF 0%, rgba(58, 146, 214, 0.55) 34%, rgba(58, 146, 214, 0.4) 64%, rgba(255, 255, 255, 0.95) 100%);
+  --btn-glass-shadow:
+    inset 0 1px 1px #FFFFFF, inset 0 0 0 3px rgba(255, 255, 255, 0.3),
+    inset 0 -10px 16px -12px rgba(14, 140, 214, 0.55),
+    0 10px 20px -12px rgba(20, 78, 140, 0.6), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --btn-glass-shadow-hover:
+    inset 0 1px 1px #FFFFFF, inset 0 0 0 3px rgba(255, 255, 255, 0.45),
+    inset 0 -12px 18px -12px rgba(14, 140, 214, 0.75),
+    0 14px 24px -12px rgba(20, 78, 140, 0.7), 0 2px 4px rgba(15, 23, 42, 0.08);
+
   /* The Calculate button's light: sky blue above, the drop-off violet below. */
   --shine-top: #22B0F5;
   --shine-bottom: #A55EF5;
@@ -156,6 +171,20 @@
   --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 32%, rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.35) 100%);
   --glass-sweep: rgba(255, 255, 255, 0.16);
 
+  --btn-glass-ink: #E6F1FD;
+  --btn-glass-bg:
+    radial-gradient(60% 120% at 24% -40%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(125, 190, 255, 0.2) 0%, rgba(40, 120, 205, 0.26) 100%);
+  --btn-glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(186, 230, 253, 0.3) 32%, rgba(125, 211, 252, 0.12) 62%, rgba(186, 230, 253, 0.55) 100%);
+  --btn-glass-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 0 0 3px rgba(125, 211, 252, 0.08),
+    inset 0 -10px 16px -12px rgba(125, 211, 252, 0.6),
+    0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  --btn-glass-shadow-hover:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 0 0 3px rgba(125, 211, 252, 0.14),
+    inset 0 -14px 20px -12px rgba(125, 211, 252, 0.85),
+    0 14px 28px -10px rgba(0, 0, 0, 0.8);
+
   --shine-top: #38BDF8;
   --shine-bottom: #A55EF5;
   --shine-halo: 0.9;
@@ -190,7 +219,8 @@
   /* The lit edge: a 1px gradient ring drawn by a masked pseudo-element. */
   .glass::before,
   .fare::before,
-  .gas::before {
+  .gas::before,
+  .btn-glass::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -898,6 +928,49 @@
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     pointer-events: none;
+  }
+
+  /* The quieter button, for things beside the main task. */
+  .btn-glass {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 5px 18px 5px 6px;
+    border-radius: 999px;
+    color: var(--btn-glass-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 600;
+    cursor: pointer;
+    background-image: var(--btn-glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--btn-glass-shadow);
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+
+  .btn-glass::before {
+    background: var(--btn-glass-rim);
+  }
+
+  .btn-glass-photo {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 2px 6px rgba(9, 43, 82, 0.35);
+  }
+
+  @media (hover: hover) {
+    .btn-glass:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--btn-glass-shadow-hover);
+    }
+  }
+
+  .btn-glass:active {
+    transform: scale(0.97);
   }
 
   /* Fingers need bigger targets, and iPhones zoom into fields with text smaller

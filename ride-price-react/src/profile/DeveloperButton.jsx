@@ -28,12 +28,12 @@ function DeveloperButton() {
                 type="button"
                 aria-haspopup="dialog"
                 onClick={openDialog}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[22px] border border-[var(--field-border)] bg-[var(--field-bg)] pr-4 pl-1.5 text-[13px] leading-5 font-semibold text-soft outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]"
+                className="btn-glass"
             >
                 {/* The profile photo, zoomed in on the head. */}
                 <span
                     aria-hidden="true"
-                    className="size-8 rounded-full bg-[#BFDDF8] bg-[url(/divya1.webp)] bg-size-[153%_auto] bg-position-[76%_28%] bg-no-repeat"
+                    className="btn-glass-photo bg-[#BFDDF8] bg-[url(/divya1.webp)] bg-size-[153%_auto] bg-position-[76%_28%] bg-no-repeat"
                 />
                 Meet the developer
             </button>

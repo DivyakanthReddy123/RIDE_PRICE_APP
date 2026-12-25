@@ -49,7 +49,7 @@ function App() {
 
             <footer className="mx-auto flex max-w-[1104px] flex-wrap items-center justify-center gap-3 px-5 pb-7">
                 <DeveloperButton />
-                <p className="flex min-h-11 items-center rounded-[22px] border border-[var(--field-border)] bg-[var(--field-bg)] px-4 py-2 text-center text-small text-soft">
+                <p className="glass flex min-h-11 items-center rounded-[22px] px-4 py-2 text-center text-small text-soft">
                     © {new Date().getFullYear()} Ride Price Calculator · Built with React, Google Maps and Gemini
                 </p>
             </footer>
