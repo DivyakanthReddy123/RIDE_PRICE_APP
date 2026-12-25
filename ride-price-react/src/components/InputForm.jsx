@@ -79,8 +79,8 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
                     value={inputs.rideText}
                     onChange={handleChange}
                     rows="3"
-                    className="field field-text w-full grow resize-y rounded-2xl px-3 py-2.5"
-                    placeholder="e.g. Need a ride from UB North Campus to Niagara Falls around 10 am"
+                    className="field field-text field-sizing-content min-h-[82px] w-full grow resize-none rounded-2xl px-3 py-2.5"
+                    placeholder="e.g. Ride from UB North Campus to Niagara Falls around 10 am"
                 />
             </div>
 
@@ -98,7 +98,7 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
                             <PickupIcon size={11} />
                         </span>
                         <div className="flex min-w-0 flex-1 flex-col">
-                            <label htmlFor="startPointInput" className="text-micro font-semibold tracking-[0.02em] text-muted">
+                            <label htmlFor="startPointInput" className="field-label text-micro tracking-[0.02em]">
                                 Pickup
                             </label>
                             <input
@@ -113,13 +113,13 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
                             />
                         </div>
                     </div>
-                    <div className="ml-[46px] h-px bg-[var(--line-soft)]" />
+                    <div className="ml-[46px] h-px bg-[var(--input-line)]" />
                     <div className="flex h-[52px] items-center gap-2.5 px-3">
                         <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--pin-end)] text-white">
                             <DropoffIcon size={11} />
                         </span>
                         <div className="flex min-w-0 flex-1 flex-col">
-                            <label htmlFor="destinationInput" className="text-micro font-semibold tracking-[0.02em] text-muted">
+                            <label htmlFor="destinationInput" className="field-label text-micro tracking-[0.02em]">
                                 Drop-off
                             </label>
                             <input
@@ -147,14 +147,14 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
             </div>
 
             {/* Gas, mileage and the optional manual distance */}
-            <div className="flex flex-col gap-1.5">
+            <div className="@container flex flex-col gap-1.5">
                 <div className="flex gap-2">
                     <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1">
-                        <label htmlFor="gasPrice" className="text-small font-semibold text-muted">
+                        <label htmlFor="gasPrice" className="field-label text-small">
                             Gas price
                         </label>
                         <div className="relative">
-                            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-body text-muted">$</span>
+                            <span aria-hidden="true" className="field-unit left-3 text-body">$</span>
                             <input
                                 type="number"
                                 id="gasPrice"
@@ -162,13 +162,13 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
                                 step="0.01"
                                 value={inputs.gasPrice}
                                 onChange={handleChange}
-                                className="field field-number field-text pr-10 pl-[23px]"
+                                className="field field-number field-text pr-10 pl-[23px] @max-[350px]:pr-1"
                             />
-                            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-small text-muted">/gal</span>
+                            <span aria-hidden="true" className="field-unit right-3 text-small @max-[350px]:hidden">/gal</span>
                         </div>
                     </div>
                     <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1">
-                        <label htmlFor="mileage" className="text-small font-semibold text-muted">
+                        <label htmlFor="mileage" className="field-label text-small">
                             Mileage
                         </label>
                         <div className="relative">
@@ -178,13 +178,13 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
                                 inputMode="decimal"
                                 value={inputs.mileage}
                                 onChange={handleChange}
-                                className="field field-number field-text pr-11 pl-3"
+                                className="field field-number field-text pr-11 pl-3 @max-[350px]:pr-1"
                             />
-                            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-small text-muted">mpg</span>
+                            <span aria-hidden="true" className="field-unit right-3 text-small @max-[350px]:hidden">mpg</span>
                         </div>
                     </div>
                     <div className="flex min-w-0 flex-1 basis-0 flex-col gap-1">
-                        <label htmlFor="manualDistance" className="text-small font-semibold text-muted">
+                        <label htmlFor="manualDistance" className="field-label text-small">
                             Distance
                         </label>
                         <div className="relative">
@@ -196,10 +196,10 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
                                 value={inputs.manualDistance || ""}
                                 onChange={handleChange}
                                 aria-describedby="manualDistanceHint"
-                                className="field field-number field-text pr-8 pl-3"
+                                className="field field-number field-text pr-8 pl-3 @max-[350px]:pr-1"
                                 placeholder="—"
                             />
-                            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-small text-muted">mi</span>
+                            <span aria-hidden="true" className="field-unit right-3 text-small @max-[350px]:hidden">mi</span>
                         </div>
                     </div>
                 </div>

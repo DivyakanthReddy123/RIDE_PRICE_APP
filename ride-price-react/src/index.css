@@ -38,16 +38,23 @@
   --soft: #3C4657;
   --subtle: #4A5568;
   --line: rgba(15, 23, 42, 0.1);
-  --line-soft: rgba(15, 23, 42, 0.07);
   --focus-ring: rgba(0, 98, 230, 0.45);
 
   --field-bg: rgba(255, 255, 255, 0.62);
   --field-border: rgba(255, 255, 255, 0.85);
-  --field-inset: rgba(15, 23, 42, 0.08);
-  --seg-track: rgba(15, 23, 42, 0.06);
-  --seg-border: rgba(255, 255, 255, 0.7);
+
+  /* Input fields: glass pressed into the card, with a hint of sky. */
+  --input-bg: linear-gradient(180deg, rgba(208, 231, 251, 0.6) 0%, rgba(243, 249, 255, 0.88) 100%);
+  --input-rim: rgba(38, 124, 200, 0.46) rgba(38, 124, 200, 0.32) rgba(38, 124, 200, 0.24);
+  --input-rim-lit: #1D8FDB;
+  --input-shadow: inset 0 2px 5px -1px rgba(20, 78, 140, 0.22), 0 1px 0 rgba(255, 255, 255, 0.9);
+  --input-line: rgba(38, 124, 200, 0.22);
+  --input-label: #2F4A68;
+  --placeholder: #48627F;
+  --seg-track: rgba(20, 86, 150, 0.09);
+  --seg-border: rgba(38, 124, 200, 0.18);
   --seg-thumb: rgba(255, 255, 255, 0.92);
-  --seg-shadow: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(15, 23, 42, 0.14);
+  --seg-shadow: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(20, 78, 140, 0.22);
   --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.1);
   --theme-pill-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
   --ai-bg: rgba(162, 89, 255, 0.14);
@@ -121,16 +128,22 @@
   --soft: #C2CAD6;
   --subtle: #9AA4B4;
   --line: rgba(255, 255, 255, 0.1);
-  --line-soft: rgba(255, 255, 255, 0.08);
   --focus-ring: rgba(96, 165, 250, 0.6);
 
   --field-bg: rgba(255, 255, 255, 0.07);
   --field-border: rgba(255, 255, 255, 0.1);
-  --field-inset: rgba(0, 0, 0, 0.25);
-  --seg-track: rgba(255, 255, 255, 0.06);
-  --seg-border: rgba(255, 255, 255, 0.08);
-  --seg-thumb: rgba(255, 255, 255, 0.16);
-  --seg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  --input-bg: linear-gradient(180deg, rgba(9, 24, 48, 0.82) 0%, rgba(30, 68, 118, 0.42) 100%);
+  --input-rim: rgba(147, 197, 253, 0.26) rgba(147, 197, 253, 0.3) rgba(147, 197, 253, 0.44);
+  --input-rim-lit: #38BDF8;
+  --input-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.05);
+  --input-line: rgba(147, 197, 253, 0.2);
+  --input-label: #BFD3EA;
+  --placeholder: #9DB3CE;
+  --seg-track: rgba(12, 30, 58, 0.62);
+  --seg-border: rgba(147, 197, 253, 0.2);
+  --seg-thumb: rgba(125, 180, 245, 0.28);
+  --seg-shadow: inset 0 1px 0 rgba(219, 234, 254, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
   --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.35);
   --theme-pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   --ai-bg: rgba(192, 132, 252, 0.16);
@@ -248,15 +261,34 @@
   }
   /* Recessed surfaces inside glass cards: text fields and grouped rows. */
   .field {
-    border: 1px solid var(--field-border);
-    background-color: var(--field-bg);
-    box-shadow: inset 0 1px 2px var(--field-inset);
+    border: 1px solid;
+    border-color: var(--input-rim);
+    background: var(--input-bg) border-box;
+    box-shadow: var(--input-shadow);
     color: var(--ink);
   }
 
+  /* The transition is only here because Safari plays the one on .field at page
+     load, as a flash of black outlines. */
   .field:focus-within {
     outline: none;
-    box-shadow: inset 0 1px 2px var(--field-inset), 0 0 0 3px var(--focus-ring);
+    border-color: var(--input-rim-lit);
+    box-shadow: var(--input-shadow), 0 0 0 3px var(--focus-ring);
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+
+  .field-label {
+    color: var(--input-label);
+    font-weight: 600;
+  }
+
+  .field-unit {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    color: var(--placeholder);
+    pointer-events: none;
   }
 
   .field input,
@@ -266,13 +298,14 @@
 
   .field::placeholder,
   .field ::placeholder {
-    color: var(--subtle);
-    opacity: 0.85;
+    color: var(--placeholder);
+    opacity: 1;
   }
 
   .field-text {
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    text-overflow: ellipsis;
   }
 
   .field-number {
@@ -302,10 +335,11 @@
     width: 40px;
     height: 40px;
     border-radius: 999px;
-    border: 1px solid var(--field-border);
-    background-color: var(--field-bg);
+    border: 1px solid;
+    border-color: var(--input-rim);
+    background: var(--btn-glass-bg) border-box;
     box-shadow: var(--icon-btn-shadow);
-    color: var(--ink);
+    color: var(--btn-glass-ink);
     cursor: pointer;
     transition: transform 150ms ease-out;
   }
