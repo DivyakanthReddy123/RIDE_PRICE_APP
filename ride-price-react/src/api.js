@@ -1,5 +1,3 @@
-export const HOME_ADDRESS = "YOUR_HOME_ADDRESS";
-
 /**
  * Turns a free-text ride request into { start, end, time }, each a string or
  * null. The app's own server function (api/parse-ride.js) calls Gemini, so the

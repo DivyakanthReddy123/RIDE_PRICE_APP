@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { getRideDetailsFromAI, HOME_ADDRESS } from '../api';
+import { useRef, useState } from 'react';
+import { getRideDetailsFromAI } from '../api';
+import { useHome } from './useHome';
 
 // Small helper to sanitize addresses
 function cleanAddress(addr) {
@@ -11,13 +12,13 @@ function cleanAddress(addr) {
 }
 
 // Miles from home to the pickup, and from the drop-off back home.
-async function getHomeLegs(startPoint, endPoint) {
+async function getHomeLegs(home, startPoint, endPoint) {
     const { maps } = window.google;
     const { rows } = await new Promise((resolve, reject) => {
         new maps.DistanceMatrixService().getDistanceMatrix(
             {
-                origins: [HOME_ADDRESS, endPoint],
-                destinations: [startPoint, HOME_ADDRESS],
+                origins: [home, endPoint],
+                destinations: [startPoint, home],
                 travelMode: maps.TravelMode.DRIVING,
             },
             (result, status) => {
@@ -34,14 +35,44 @@ async function getHomeLegs(startPoint, endPoint) {
     };
 }
 
+// The same, or null when no home is set or Google Maps can't find the way.
+async function findHomeLegs(home, startPoint, endPoint) {
+    if (!home) return null;
+    try {
+        return await getHomeLegs(home, startPoint, endPoint);
+    } catch (err) {
+        console.warn("MyGasCost calculation failed:", err);
+        return null;
+    }
+}
+
+// My gas cost: the whole drive from home, through the ride and back home. The
+// values are null without the home legs.
+function getDriveFromHome(homeLegs, { rideMiles, isRoundTrip, gasCostPerMile }) {
+    if (!homeLegs) return { driveLegs: null, totalMilesWithHome: null, myGasCost: null };
+
+    const driveMiles = homeLegs.homeToStart + rideMiles + homeLegs.endToHome;
+    const totalMilesWithHome = isRoundTrip ? driveMiles * 2 : driveMiles;
+    return {
+        // The miles of one drive, part by part (a round trip makes it twice).
+        driveLegs: {
+            homeToPickup: homeLegs.homeToStart,
+            ride: rideMiles,
+            dropoffToHome: homeLegs.endToHome,
+        },
+        totalMilesWithHome,
+        myGasCost: totalMilesWithHome * gasCostPerMile,
+    };
+}
+
 /**
  * Owns the ride form state and turns it into a price estimate.
  *
  * The ride request (or a typed start/destination) is normalized with Gemini
  * through the app's server function. Addresses picked from Google's
  * suggestions skip that step. The ride is then priced either from the manual
- * distance or from Google Maps directions, including the home legs used for
- * "My Gas Cost".
+ * distance or from Google Maps directions, including the drive from home and
+ * back used for "My Gas Cost". It owns the home address for that, too.
  *
  * @param {object} options
  * @param {boolean} options.isMapsScriptLoaded Whether the Google Maps API is ready.
@@ -60,6 +91,9 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
     const [results, setResults] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const [home, saveHome] = useHome();
+    // Counts the lookups of the drive from home, so an older one can't overwrite a newer one.
+    const homeLookupRef = useRef(0);
 
     const calculateEstimate = async () => {
         if (
@@ -79,6 +113,7 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
         setIsLoading(true);
         setError('');
         setResults(null);
+        homeLookupRef.current += 1;
 
         try {
             // --------------------
@@ -147,10 +182,7 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
             }
 
             // The home legs don't depend on the route, so look both up at once.
-            const homeLegsLookup = getHomeLegs(startPointText, endPointText).catch((err) => {
-                console.warn("MyGasCost calculation failed:", err);
-                return null;
-            });
+            const homeLegsLookup = findHomeLegs(home, startPointText, endPointText);
 
             const geocoder = new window.google.maps.Geocoder();
             const directionsService = new window.google.maps.DirectionsService();
@@ -185,23 +217,8 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
             const tripDistance = inputs.roundTripCheck ? distanceInMiles * 2 : distanceInMiles;
             const displayTime = inputs.roundTripCheck ? durationInMinutes * 2 : durationInMinutes;
 
-            // --- Old gas cost → always double distance ---
-            const totalGasCost =
-                distanceInMiles * 2 * (parseFloat(inputs.gasPrice) / parseFloat(inputs.mileage));
-
-            // --- New My Gas Cost (Home legs included) ---
-            let myGasCost = null;
-            let totalMilesWithHome = 0;
-
+            const gasCostPerMile = parseFloat(inputs.gasPrice) / parseFloat(inputs.mileage);
             const homeLegs = await homeLegsLookup;
-            if (homeLegs) {
-                totalMilesWithHome = homeLegs.homeToStart + distanceInMiles + homeLegs.endToHome;
-                if (inputs.roundTripCheck) totalMilesWithHome *= 2;
-
-                myGasCost =
-                    totalMilesWithHome *
-                    (parseFloat(inputs.gasPrice) / parseFloat(inputs.mileage));
-            }
 
             const baseFare = 3.00;
             const airportSurcharge = endPointText.toLowerCase().includes('airport') ? 5.00 : 0;
@@ -212,24 +229,18 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
                 { name: 'Premium', price: baseFare + 2.0 * tripDistance + airportSurcharge, color: 'purple' },
             ];
 
-            const rideDetails = {
+            const ride = {
                 startPointText,
                 endPointText,
                 time: aiResponse.time || 'ASAP',
                 displayDistance: tripDistance,
                 displayTime,
                 isRoundTrip: inputs.roundTripCheck,
-                totalGasCost, // old doubled cost
-                myGasCost, // new cost with home legs
-                totalMilesWithHome,
-                // The miles of one drive, part by part (a round trip makes it
-                // twice), or null when the home legs lookup failed.
-                driveLegs: homeLegs && {
-                    homeToPickup: homeLegs.homeToStart,
-                    ride: distanceInMiles,
-                    dropoffToHome: homeLegs.endToHome,
-                },
+                rideMiles: distanceInMiles,
+                gasCostPerMile,
+                totalGasCost: distanceInMiles * 2 * gasCostPerMile, // old gas cost → always double distance
             };
+            const rideDetails = { ...ride, ...getDriveFromHome(homeLegs, ride) }; // adds My Gas Cost
              
             console.log(tripDistance)
 
@@ -242,5 +253,23 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
         }
     };
 
-    return { inputs, setInputs, results, isLoading, error, calculateEstimate };
+    // Saves a new home address. A quote on screen gets the new drive around the
+    // ride, and the rest of it stays. A manual distance doesn't use the home.
+    const changeHome = async (address) => {
+        saveHome(address);
+        if (!results?.directionsResult) return;
+
+        homeLookupRef.current += 1;
+        const lookup = homeLookupRef.current;
+        const { startPointText, endPointText } = results.rideDetails;
+        const homeLegs = await findHomeLegs(address, startPointText, endPointText);
+        if (lookup !== homeLookupRef.current) return;
+
+        setResults((prev) => ({
+            ...prev,
+            rideDetails: { ...prev.rideDetails, ...getDriveFromHome(homeLegs, prev.rideDetails) },
+        }));
+    };
+
+    return { inputs, setInputs, results, isLoading, error, calculateEstimate, home, changeHome };
 }

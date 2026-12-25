@@ -5,6 +5,20 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+  /* Type scale: all text in the app has one of these sizes. */
+  --text-price: 20px;
+  --text-price--line-height: 24px;
+  --text-title: 18px;
+  --text-title--line-height: 24px;
+  --text-name: 15px;
+  --text-name--line-height: 20px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-small: 12px;
+  --text-small--line-height: 16px;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
 }
 
 /* Semantic colours as Tailwind utilities (text-ink, bg-page, …); values switch per theme. */
@@ -24,16 +38,23 @@
   --soft: #3C4657;
   --subtle: #4A5568;
   --line: rgba(15, 23, 42, 0.1);
-  --line-soft: rgba(15, 23, 42, 0.07);
   --focus-ring: rgba(0, 98, 230, 0.45);
 
   --field-bg: rgba(255, 255, 255, 0.62);
   --field-border: rgba(255, 255, 255, 0.85);
-  --field-inset: rgba(15, 23, 42, 0.08);
-  --seg-track: rgba(15, 23, 42, 0.06);
-  --seg-border: rgba(255, 255, 255, 0.7);
+
+  /* Input fields: glass pressed into the card, with a hint of sky. */
+  --input-bg: linear-gradient(180deg, rgba(208, 231, 251, 0.6) 0%, rgba(243, 249, 255, 0.88) 100%);
+  --input-rim: rgba(38, 124, 200, 0.46) rgba(38, 124, 200, 0.32) rgba(38, 124, 200, 0.24);
+  --input-rim-lit: #1D8FDB;
+  --input-shadow: inset 0 2px 5px -1px rgba(20, 78, 140, 0.22), 0 1px 0 rgba(255, 255, 255, 0.9);
+  --input-line: rgba(38, 124, 200, 0.22);
+  --input-label: #2F4A68;
+  --placeholder: #48627F;
+  --seg-track: rgba(20, 86, 150, 0.09);
+  --seg-border: rgba(38, 124, 200, 0.18);
   --seg-thumb: rgba(255, 255, 255, 0.92);
-  --seg-shadow: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(15, 23, 42, 0.14);
+  --seg-shadow: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(20, 78, 140, 0.22);
   --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.1);
   --theme-pill-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
   --ai-bg: rgba(162, 89, 255, 0.14);
@@ -53,11 +74,10 @@
   --route-line: #0062E6;
   --profit: #0B6B39;
 
-  /* Fare tiles: how strongly the tier color tints the glass, glows and shades the orb. */
+  /* Fare tiles: how strongly the tier color tints the glass and glows. */
   --fare-tint: 22%;
   --fare-base: 7%;
   --fare-glow: 55%;
-  --fare-orb: 94%;
   --fare-chip: rgba(255, 255, 255, 0.66);
   --fare-gloss: rgba(255, 255, 255, 0.6);
   --skeleton: rgba(15, 23, 42, 0.1);
@@ -77,12 +97,22 @@
   --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.3) 32%, rgba(255, 255, 255, 0.1) 62%, rgba(255, 255, 255, 0.75) 100%);
   --glass-sweep: rgba(255, 255, 255, 0.55);
 
+  /* The quieter glass button: clear with a hint of sky. */
+  --btn-glass-ink: #17395C;
+  --btn-glass-bg:
+    radial-gradient(55% 120% at 22% -35%, #FFFFFF 0%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(170, 217, 250, 0.62) 100%);
+  --btn-glass-rim: linear-gradient(135deg, #FFFFFF 0%, rgba(58, 146, 214, 0.55) 34%, rgba(58, 146, 214, 0.4) 64%, rgba(255, 255, 255, 0.95) 100%);
+  --btn-glass-shadow:
+    inset 0 1px 1px #FFFFFF, inset 0 0 0 3px rgba(255, 255, 255, 0.3),
+    inset 0 -10px 16px -12px rgba(14, 140, 214, 0.55),
+    0 10px 20px -12px rgba(20, 78, 140, 0.6), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --btn-glass-shadow-hover:
+    inset 0 1px 1px #FFFFFF, inset 0 0 0 3px rgba(255, 255, 255, 0.45),
+    inset 0 -12px 18px -12px rgba(14, 140, 214, 0.75),
+    0 14px 24px -12px rgba(20, 78, 140, 0.7), 0 2px 4px rgba(15, 23, 42, 0.08);
+
   /* The Calculate button's light: sky blue above, the drop-off violet below. */
-  --shine-top: #22B0F5;
-  --shine-bottom: #A55EF5;
-  --shine-halo: 0.85;
-  --shine-band: rgba(255, 255, 255, 0.62);
-  --shine-band-soft: rgba(255, 255, 255, 0.3);
 }
 
 .dark {
@@ -92,16 +122,22 @@
   --soft: #C2CAD6;
   --subtle: #9AA4B4;
   --line: rgba(255, 255, 255, 0.1);
-  --line-soft: rgba(255, 255, 255, 0.08);
   --focus-ring: rgba(96, 165, 250, 0.6);
 
   --field-bg: rgba(255, 255, 255, 0.07);
   --field-border: rgba(255, 255, 255, 0.1);
-  --field-inset: rgba(0, 0, 0, 0.25);
-  --seg-track: rgba(255, 255, 255, 0.06);
-  --seg-border: rgba(255, 255, 255, 0.08);
-  --seg-thumb: rgba(255, 255, 255, 0.16);
-  --seg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  --input-bg: linear-gradient(180deg, rgba(9, 24, 48, 0.82) 0%, rgba(30, 68, 118, 0.42) 100%);
+  --input-rim: rgba(147, 197, 253, 0.26) rgba(147, 197, 253, 0.3) rgba(147, 197, 253, 0.44);
+  --input-rim-lit: #38BDF8;
+  --input-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.05);
+  --input-line: rgba(147, 197, 253, 0.2);
+  --input-label: #BFD3EA;
+  --placeholder: #9DB3CE;
+  --seg-track: rgba(12, 30, 58, 0.62);
+  --seg-border: rgba(147, 197, 253, 0.2);
+  --seg-thumb: rgba(125, 180, 245, 0.28);
+  --seg-shadow: inset 0 1px 0 rgba(219, 234, 254, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
   --icon-btn-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.35);
   --theme-pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   --ai-bg: rgba(192, 132, 252, 0.16);
@@ -124,7 +160,6 @@
   --fare-tint: 26%;
   --fare-base: 12%;
   --fare-glow: 60%;
-  --fare-orb: 66%;
   --fare-chip: rgba(5, 9, 15, 0.42);
   --fare-gloss: rgba(255, 255, 255, 0.1);
   --skeleton: rgba(255, 255, 255, 0.11);
@@ -142,11 +177,20 @@
   --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 32%, rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.35) 100%);
   --glass-sweep: rgba(255, 255, 255, 0.16);
 
-  --shine-top: #38BDF8;
-  --shine-bottom: #A55EF5;
-  --shine-halo: 0.9;
-  --shine-band: rgba(205, 228, 255, 0.32);
-  --shine-band-soft: rgba(205, 228, 255, 0.14);
+  --btn-glass-ink: #E6F1FD;
+  --btn-glass-bg:
+    radial-gradient(60% 120% at 24% -40%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(125, 190, 255, 0.2) 0%, rgba(40, 120, 205, 0.26) 100%);
+  --btn-glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(186, 230, 253, 0.3) 32%, rgba(125, 211, 252, 0.12) 62%, rgba(186, 230, 253, 0.55) 100%);
+  --btn-glass-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 0 0 3px rgba(125, 211, 252, 0.08),
+    inset 0 -10px 16px -12px rgba(125, 211, 252, 0.6),
+    0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  --btn-glass-shadow-hover:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 0 0 3px rgba(125, 211, 252, 0.14),
+    inset 0 -14px 20px -12px rgba(125, 211, 252, 0.85),
+    0 14px 28px -10px rgba(0, 0, 0, 0.8);
+
 }
 
 @layer base {
@@ -176,7 +220,8 @@
   /* The lit edge: a 1px gradient ring drawn by a masked pseudo-element. */
   .glass::before,
   .fare::before,
-  .gas::before {
+  .gas::before,
+  .btn-glass::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -194,8 +239,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border-radius: 999px;
     color: #FFFFFF;
     background-color: #0062E6;
@@ -204,15 +249,34 @@
   }
   /* Recessed surfaces inside glass cards: text fields and grouped rows. */
   .field {
-    border: 1px solid var(--field-border);
-    background-color: var(--field-bg);
-    box-shadow: inset 0 1px 2px var(--field-inset);
+    border: 1px solid;
+    border-color: var(--input-rim);
+    background: var(--input-bg) border-box;
+    box-shadow: var(--input-shadow);
     color: var(--ink);
   }
 
+  /* The transition is only here because Safari plays the one on .field at page
+     load, as a flash of black outlines. */
   .field:focus-within {
     outline: none;
-    box-shadow: inset 0 1px 2px var(--field-inset), 0 0 0 3px var(--focus-ring);
+    border-color: var(--input-rim-lit);
+    box-shadow: var(--input-shadow), 0 0 0 3px var(--focus-ring);
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+
+  .field-label {
+    color: var(--input-label);
+    font-weight: 600;
+  }
+
+  .field-unit {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    color: var(--placeholder);
+    pointer-events: none;
   }
 
   .field input,
@@ -222,18 +286,31 @@
 
   .field::placeholder,
   .field ::placeholder {
-    color: var(--subtle);
-    opacity: 0.85;
+    color: var(--placeholder);
+    opacity: 1;
   }
 
-  /* Number fields without browser spinners (values are typed). */
-  .field input[type="number"] {
+  .field-text {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .field-number {
+    width: 100%;
+    height: 40px;
+    border-radius: 14px;
+    font-weight: 600;
+  }
+
+  /* No browser arrows: the values are typed. */
+  .field-number {
     -moz-appearance: textfield;
     appearance: textfield;
   }
 
-  .field input[type="number"]::-webkit-inner-spin-button,
-  .field input[type="number"]::-webkit-outer-spin-button {
+  .field-number::-webkit-inner-spin-button,
+  .field-number::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
@@ -243,13 +320,14 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: 999px;
-    border: 1px solid var(--field-border);
-    background-color: var(--field-bg);
+    border: 1px solid;
+    border-color: var(--input-rim);
+    background: var(--btn-glass-bg) border-box;
     box-shadow: var(--icon-btn-shadow);
-    color: var(--ink);
+    color: var(--btn-glass-ink);
     cursor: pointer;
     transition: transform 150ms ease-out;
   }
@@ -268,8 +346,8 @@
     height: 36px;
     border-radius: 999px;
     color: #03314D;
-    font-size: 15px;
-    line-height: 20px;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     font-weight: 600;
     cursor: pointer;
     background-image:
@@ -380,12 +458,12 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
     background-color: var(--ai-bg);
     color: var(--ai-ink);
-    font-size: 12px;
-    line-height: 18px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 600;
   }
 
@@ -393,15 +471,46 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    padding: 5px 12px;
+    padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid var(--chip-border);
     background: var(--chip-bg) border-box;
     box-shadow: var(--chip-shadow);
     color: var(--chip-ink);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 500;
+  }
+
+  /* A chip to press. It looks as small as the others, but fingers get 44px. */
+  .chip-button {
+    position: relative;
+    gap: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: scale 150ms ease-out;
+  }
+
+  .chip-button::after {
+    content: "";
+    position: absolute;
+    inset: -10px -3px;
+  }
+
+  .chip-button:active {
+    scale: 0.96;
+  }
+
+  .chip-button:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  /* The one that saves, in the blue of the main button. */
+  .chip-main {
+    border-color: rgba(26, 138, 204, 0.9);
+    background: linear-gradient(180deg, #8AD6F8 0%, #5CC0F0 100%) border-box;
+    color: #03314D;
   }
 
   .alert {
@@ -409,18 +518,18 @@
     border-radius: 16px;
     background-color: var(--danger-bg);
     color: var(--danger-ink);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     font-weight: 500;
   }
 
-  /* The glass tiles of the quote, lit from their orb (--light) in the color of
+  /* The glass tiles of the quote, lit from their symbol (--light) in the color of
      the fare or the gas (--tier). */
   .fare,
   .gas {
     position: relative;
     overflow: hidden;
-    border-radius: 24px;
+    border-radius: 20px;
     background-color: color-mix(in srgb, var(--tier) var(--fare-base), var(--field-bg));
     background-image:
       linear-gradient(180deg, var(--fare-gloss) 0%, rgba(255, 255, 255, 0) 55%),
@@ -442,46 +551,78 @@
     );
   }
 
-  /* One fare in a row: orb, name and profit, price. */
+  /* One fare in a row: symbol, name and profit, price. The three share any height
+     that is left over in the card. */
   .fare {
     --light: 85% 190% at 0% 60%;
     display: flex;
+    flex: 1 0 auto;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 14px;
-    min-height: 76px;
-    padding: 12px 18px 12px 14px;
+    gap: 4px 12px;
+    min-height: 54px;
+    padding: 7px 16px 7px 10px;
   }
 
-  .fare-orb {
-    display: flex;
+  /* The symbol of a fare or the gas (see LitSymbol), in its own two colors. The
+     box is wider than the shape, so the names line up. */
+  .symbol {
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 46px;
-    height: 46px;
-    border-radius: 999px;
-    color: #FFFFFF;
-    background-color: color-mix(in srgb, var(--tier) var(--fare-orb), #000000);
-    background-image:
-      radial-gradient(75% 50% at 50% 4%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.08) 75%, transparent 100%),
-      radial-gradient(80% 50% at 50% 106%, color-mix(in srgb, var(--tier) 60%, #FFFFFF) 0%, transparent 100%);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.75),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-      0 8px 16px -6px color-mix(in srgb, var(--tier) 75%, transparent);
+    width: 38px;
+    height: 32px;
+    filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--tier) 55%, transparent));
+  }
+
+  .symbol-budget {
+    --symbol-top: #5FE6A8;
+    --symbol-bottom: #0B8F52;
+  }
+
+  .symbol-standard {
+    --symbol-top: #7DB8FF;
+    --symbol-bottom: #0B52D0;
+  }
+
+  .symbol-premium {
+    --symbol-top: #CFA4FF;
+    --symbol-bottom: #6D28C9;
+  }
+
+  .symbol-gas {
+    --symbol-top: #79D6FF;
+    --symbol-bottom: #0675B5;
+  }
+
+  .dark .symbol-budget {
+    --symbol-top: #A5F7CF;
+    --symbol-bottom: #22B573;
+  }
+
+  .dark .symbol-standard {
+    --symbol-top: #B9D8FF;
+    --symbol-bottom: #4A90FF;
+  }
+
+  .dark .symbol-premium {
+    --symbol-top: #E6CFFF;
+    --symbol-bottom: #A463FB;
+  }
+
+  .dark .symbol-gas {
+    --symbol-top: #BFEAFF;
+    --symbol-bottom: #2BB0F3;
   }
 
   .fare-profit {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 9px 2px 7px;
+    padding: 1px 8px 1px 6px;
     border-radius: 999px;
     background-color: var(--fare-chip);
     color: var(--profit);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -494,8 +635,8 @@
   .fare-price {
     margin-left: auto;
     white-space: nowrap;
-    font-size: 32px;
-    line-height: 36px;
+    font-size: var(--text-price);
+    line-height: var(--text-price--line-height);
     font-weight: 700;
     letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
@@ -503,22 +644,22 @@
 
   .fare-cents {
     color: var(--muted);
-    font-size: 20px;
+    font-size: 0.64em;
     font-weight: 600;
     letter-spacing: -0.02em;
   }
 
-  /* The gas cost below the fares, with the same orb and price. */
+  /* The gas cost below the fares, with the same kind of symbol and price. */
   .gas {
     --tier: var(--gas);
     --light: 120% 150% at 0% 20%;
-    padding: 14px 18px 15px 14px;
+    padding: 8px 16px 10px 10px;
   }
 
   .gas-label {
     color: var(--gas-label);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 500;
   }
 
@@ -527,19 +668,19 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 2px 16px;
-    margin-top: 10px;
+    margin-top: 8px;
     padding-left: 4px;
   }
 
   .gas-totals > div {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
 
   .gas-totals dd {
-    font-size: 15px;
-    line-height: 20px;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     font-weight: 700;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
@@ -549,9 +690,9 @@
      the miles over each part. The last part also holds the final stop, so it
      starts one stop wider and all three lines come out equally long. */
   .trip {
-    --stop: 30px;
+    --stop: 26px;
     display: flex;
-    margin: 12px 0 0 2px;
+    margin: 8px 0 0 2px;
   }
 
   .trip-leg {
@@ -588,12 +729,12 @@
     flex: 1 1 0;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
     padding: 0 5px calc(var(--stop) / 2 - 1.5px);
     color: var(--gas-label);
-    font-size: 13px;
-    line-height: 16px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 600;
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -620,52 +761,55 @@
 
   /* Phones */
   @container (max-width: 340px) {
-    .fare {
-      column-gap: 12px;
-      padding-inline: 12px 14px;
-    }
-
-    .gas {
-      padding-inline: 12px 14px;
-    }
-
-    .trip {
-      --stop: 28px;
-    }
-
     .trip-miles {
       padding-inline: 3px;
     }
+  }
 
-    .fare-orb {
-      width: 42px;
-      height: 42px;
+  /* The smallest phones: the price still fits beside the name. */
+  @container (max-width: 270px) {
+    .fare,
+    .gas {
+      padding-inline: 8px 10px;
+    }
+
+    .trip-miles {
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .fare {
+      column-gap: 8px;
+    }
+
+    .symbol {
+      width: 32px;
+      height: 28px;
     }
 
     .fare-price {
-      font-size: 27px;
-    }
-
-    .fare-cents {
       font-size: 18px;
     }
   }
 
-  /* Before the first estimate: the same tile with the light turned down. */
-  .fare-empty {
+  /* Before the first estimate: the same tiles with the light turned down. */
+  .tile-empty {
     --fare-tint: 9%;
     --fare-base: 3%;
     --fare-glow: 14%;
   }
 
-  .fare-empty .fare-orb {
+  .tile-empty :is(.symbol, .trip) {
     opacity: 0.6;
   }
 
-  .fare-empty .fare-price {
+  .tile-empty .fare-price {
     color: var(--subtle);
-    font-size: 24px;
     font-weight: 500;
+  }
+
+  .tile-empty .trip-miles::after {
+    animation: none;
   }
 
   /* Placeholders while a quote loads, with light sweeping across them. */
@@ -745,10 +889,10 @@
     flex: 1 1 0;
     align-items: center;
     justify-content: center;
-    height: 44px;
+    height: 40px;
     border-radius: 999px;
     color: var(--soft);
-    font-size: 15px;
+    font-size: var(--text-body);
     font-weight: 500;
     cursor: pointer;
     transition: color 150ms ease-out;
@@ -784,13 +928,13 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 54px;
+    height: 48px;
     padding: 0 20px;
     border-radius: 999px;
     border: 1.5px solid rgba(26, 138, 204, 0.9);
     color: #03314D;
-    font-size: 17px;
-    line-height: 22px;
+    font-size: var(--text-name);
+    line-height: var(--text-name--line-height);
     font-weight: 600;
     cursor: pointer;
     background-color: #74CCF4;
@@ -807,7 +951,7 @@
       0 12px 24px -12px rgba(14, 140, 214, 0.75),
       0 2px 6px rgba(15, 23, 42, 0.08);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
-    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1.1), box-shadow 320ms ease-out;
+    transition: scale 320ms, box-shadow 320ms;
     transition-timing-function: linear(0, 0.034, 0.122, 0.242, 0.377, 0.515, 0.645, 0.762, 0.861, 0.941, 1.002, 1.046, 1.074, 1.089, 1.095, 1.092, 1.085, 1.074, 1.061, 1.048, 1.035, 1.024, 1.014, 1.007, 1.001, 0.996, 0.993, 0.992, 0.991, 0.991, 0.992, 0.993, 0.994, 0.995, 0.997, 0.998, 1), ease-out;
   }
 
@@ -819,8 +963,9 @@
     gap: 8px;
   }
 
+  /* The press is a scale of its own, on top of the squeeze (see squeeze.js). */
   .btn-pill:active:not(:disabled) {
-    transform: scale(0.97);
+    scale: 0.97;
     transition-duration: 60ms;
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.3),
@@ -874,52 +1019,65 @@
     pointer-events: none;
   }
 
-  /* Shine: what lights up the main action (see useShine). --lit goes from 0 at
-     rest to 1, and everything but the band follows it. */
-  .shine {
-    --lit: 0;
+  /* The quieter button, for things beside the main task. */
+  .btn-glass {
     position: relative;
-    isolation: isolate;
-  }
-
-  .shine-halo {
-    position: absolute;
-    inset: -5px -3px;
-    z-index: -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 5px 18px 5px 6px;
     border-radius: 999px;
-    background-image: linear-gradient(180deg, var(--shine-top) 15%, var(--shine-bottom) 85%);
-    filter: blur(15px);
-    opacity: calc(var(--lit) * var(--shine-halo));
-    transform: rotate(calc((var(--lit) - 1) * 9deg)) scale(calc(0.92 + var(--lit) * 0.08));
-    pointer-events: none;
-    will-change: opacity, transform;
+    color: var(--btn-glass-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 600;
+    cursor: pointer;
+    background-image: var(--btn-glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--btn-glass-shadow);
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
   }
 
-  .shine-band {
-    position: absolute;
-    top: -100%;
-    bottom: -100%;
-    left: 0;
-    width: 50%;
-    background-image: linear-gradient(90deg, transparent 0%, var(--shine-band-soft) 30%, var(--shine-band) 50%, var(--shine-band-soft) 70%, transparent 100%);
-    opacity: var(--lit);
-    pointer-events: none;
+  .btn-glass::before {
+    background: var(--btn-glass-rim);
   }
 
-  /* The halo shines through the dark glass. A deep core keeps the white label
-     at 4.5:1 while the edges glow. It also covers the band behind the label. */
-  .dark .btn-pill::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-image: linear-gradient(180deg, transparent 0%, rgba(5, 46, 145, 0.54) 28% 72%, transparent 100%);
-    opacity: var(--lit);
-    pointer-events: none;
+  .btn-glass-photo {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 2px 6px rgba(9, 43, 82, 0.35);
   }
 
-  .dark .shine .btn-pill-label {
-    text-shadow: 0 1px 1px rgba(0, 30, 60, 0.45), 0 0 14px rgba(205, 232, 255, calc(var(--lit) * 0.3));
+  @media (hover: hover) {
+    .btn-glass:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--btn-glass-shadow-hover);
+    }
+  }
+
+  .btn-glass:active {
+    transform: scale(0.97);
+  }
+
+  /* Fingers need bigger targets, and iPhones zoom into fields with text smaller
+     than 16px. */
+  @media (pointer: coarse) {
+    .field-text {
+      font-size: 16px;
+    }
+
+    .field-number,
+    .segmented label {
+      height: 44px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+    }
   }
 }
 
