@@ -315,14 +315,14 @@
     font-weight: 600;
   }
 
-  /* Number fields without browser spinners (values are typed). */
-  .field input[type="number"] {
+  /* No browser arrows: the values are typed. */
+  .field-number {
     -moz-appearance: textfield;
     appearance: textfield;
   }
 
-  .field input[type="number"]::-webkit-inner-spin-button,
-  .field input[type="number"]::-webkit-outer-spin-button {
+  .field-number::-webkit-inner-spin-button,
+  .field-number::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
