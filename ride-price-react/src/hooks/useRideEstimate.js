@@ -14,14 +14,14 @@ function cleanAddress(addr) {
  * Owns the ride form state and turns it into a price estimate.
  *
  * The ride request (or the manual start/destination) is normalized with
- * Gemini, then priced either from the manual distance or from Google Maps
- * directions, including the home legs used for "My Gas Cost".
+ * Gemini through the app's server function, then priced either from the
+ * manual distance or from Google Maps directions, including the home legs
+ * used for "My Gas Cost".
  *
  * @param {object} options
- * @param {string} options.geminiApiKey Gemini API key used to parse ride requests.
  * @param {boolean} options.isMapsScriptLoaded Whether the Google Maps API is ready.
  */
-export function useRideEstimate({ geminiApiKey, isMapsScriptLoaded }) {
+export function useRideEstimate({ isMapsScriptLoaded }) {
     const [inputs, setInputs] = useState({
         rideText: '',
         startPointInput: '',
@@ -61,11 +61,11 @@ export function useRideEstimate({ geminiApiKey, isMapsScriptLoaded }) {
             let aiResponse = { start: null, end: null, time: null };
 
             if (inputs.rideText) {
-                aiResponse = await getRideDetailsFromAI(inputs.rideText, geminiApiKey);
+                aiResponse = await getRideDetailsFromAI(inputs.rideText);
                 console.log("Raw response from LLM (rideText):", aiResponse);
             } else if (inputs.startPointInput || inputs.destinationInput) {
                 const fakeSentence = `Need a ride from ${inputs.startPointInput || "somewhere"} to ${inputs.destinationInput || "somewhere"}`;
-                aiResponse = await getRideDetailsFromAI(fakeSentence, geminiApiKey);
+                aiResponse = await getRideDetailsFromAI(fakeSentence);
                 console.log("Raw response from LLM (manual inputs):", aiResponse);
             }
 

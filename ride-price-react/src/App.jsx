@@ -7,8 +7,8 @@ import { useGoogleMapsScript } from './hooks/useGoogleMapsScript';
 import { useRideEstimate } from './hooks/useRideEstimate';
 import { useTheme } from './hooks/useTheme';
 
-// IMPORTANT: Access environment variables for API keys
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+// The Maps key is used in the browser by design. The Gemini key stays on the
+// server (see api/parse-ride.js).
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 // The form and the quote share a row on wide screens and stack on narrow ones.
@@ -18,7 +18,6 @@ function App() {
     const { theme, toggleTheme } = useTheme();
     const isMapsScriptLoaded = useGoogleMapsScript(GOOGLE_MAPS_API_KEY);
     const { inputs, setInputs, results, isLoading, error, calculateEstimate } = useRideEstimate({
-        geminiApiKey: GEMINI_API_KEY,
         isMapsScriptLoaded,
     });
 
