@@ -62,6 +62,15 @@ export function ArrowRightIcon(props) {
     );
 }
 
+export function CloseIcon(props) {
+    return (
+        <Icon {...props}>
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+        </Icon>
+    );
+}
+
 export function SwapIcon(props) {
     return (
         <Icon {...props}>

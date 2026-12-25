@@ -2,7 +2,7 @@ import AppHeader from './components/AppHeader';
 import InputForm from './components/InputForm';
 import QuoteCard from './components/QuoteCard';
 import RouteMap from './components/RouteMap';
-import MyProfile from './profile/MyProfile';
+import DeveloperButton from './profile/DeveloperButton';
 import { useGoogleMapsScript } from './hooks/useGoogleMapsScript';
 import { useRideEstimate } from './hooks/useRideEstimate';
 import { useTheme } from './hooks/useTheme';
@@ -47,20 +47,9 @@ function App() {
                 )}
             </main>
 
-            <section aria-labelledby="about-title" className="mx-auto max-w-[1104px] px-5 pt-2">
-                <div className="glass flex flex-col items-center gap-6 rounded-[36px] px-5 py-11 text-center">
-                    <div className="flex flex-col gap-1.5">
-                        <p className="text-[13px] leading-[18px] font-semibold tracking-[0.08em] text-muted uppercase">About</p>
-                        <h2 id="about-title" className="text-[30px] leading-9 font-bold tracking-[-0.02em]">
-                            Meet the developer
-                        </h2>
-                    </div>
-                    <MyProfile />
-                </div>
-            </section>
-
-            <footer className="mx-auto flex max-w-[1104px] justify-center px-5 pt-3.5 pb-7">
-                <p className="rounded-2xl border border-[var(--field-border)] bg-[var(--field-bg)] px-4 py-2 text-center text-[13px] leading-5 text-soft">
+            <footer className="mx-auto flex max-w-[1104px] flex-wrap items-center justify-center gap-3 px-5 pb-7">
+                <DeveloperButton />
+                <p className="flex min-h-11 items-center rounded-[22px] border border-[var(--field-border)] bg-[var(--field-bg)] px-4 py-2 text-center text-[13px] leading-5 text-soft">
                     © {new Date().getFullYear()} Ride Price Calculator · Built with React, Google Maps and Gemini
                 </p>
             </footer>
