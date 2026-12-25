@@ -1,5 +1,5 @@
 import { DropoffIcon, PickupIcon } from './icons';
-import PriceOption from './PriceOption';
+import PriceOption, { PriceOptionSkeleton } from './PriceOption';
 import { formatCurrency, formatMiles, formatMinutes } from '../utils/format';
 
 // The three fares, shown with dashes until the first estimate.
@@ -56,10 +56,18 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
     let summary = null;
     if (isLoading) {
         summary = (
-            <p role="status" className="flex items-center gap-3 text-[15px] leading-[22px] text-muted">
-                <span aria-hidden="true" className="spinner" />
-                Working out the price…
-            </p>
+            <div role="status" className="shimmer flex flex-col gap-4 rounded-[18px]">
+                <span className="sr-only">Working out the price…</span>
+                <div className="flex flex-col gap-2.5">
+                    <span className="skeleton h-6 w-4/5" />
+                    <span className="skeleton h-6 w-3/5" />
+                </div>
+                <div className="flex gap-1.5">
+                    <span className="skeleton h-[30px] w-[68px]" />
+                    <span className="skeleton h-[30px] w-[68px]" />
+                    <span className="skeleton h-[30px] w-[104px]" />
+                </div>
+            </div>
         );
     } else if (rideDetails) {
         summary = (
@@ -113,20 +121,30 @@ function QuoteCard({ data, isLoading, error, className = '' }) {
 
             {summary}
 
-            <ul aria-label="Pricing options" className="field rounded-[24px] px-4 py-1">
-                {prices.map((option) => (
-                    <PriceOption
-                        key={option.name}
-                        name={option.name}
-                        color={option.color}
-                        price={option.price}
-                        profit={option.price != null && gasCost != null ? option.price - gasCost : null}
-                    />
-                ))}
+            {/* The key replays the reveal whenever the fares change. */}
+            <ul
+                key={prices.map(({ price }) => price).join()}
+                aria-label="Pricing options"
+                className="@container flex flex-col gap-2.5"
+            >
+                {prices.map((option, index) =>
+                    isLoading ? (
+                        <PriceOptionSkeleton key={option.name} color={option.color} />
+                    ) : (
+                        <PriceOption
+                            key={option.name}
+                            name={option.name}
+                            color={option.color}
+                            index={index}
+                            price={option.price}
+                            profit={option.price != null && gasCost != null ? option.price - gasCost : null}
+                        />
+                    )
+                )}
             </ul>
 
             {rideDetails && (
-                <div className="flex flex-col gap-2">
+                <div className="rise-in flex flex-col gap-2" style={{ '--i': prices.length - 1 }}>
                     {isManual ? (
                         <dl className="flex gap-2">
                             <Stat accent label="Gas cost" value={formatCurrency(rideDetails.totalGasCost)} />

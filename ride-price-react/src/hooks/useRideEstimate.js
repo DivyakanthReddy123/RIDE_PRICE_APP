@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getRideDetailsFromAI } from '../api';
+import { getRideDetailsFromAI, HOME_ADDRESS } from '../api';
 
 // Small helper to sanitize addresses
 function cleanAddress(addr) {
@@ -10,13 +10,38 @@ function cleanAddress(addr) {
         .trim();
 }
 
+// Miles from home to the pickup, and from the drop-off back home.
+async function getHomeLegs(startPoint, endPoint) {
+    const { maps } = window.google;
+    const { rows } = await new Promise((resolve, reject) => {
+        new maps.DistanceMatrixService().getDistanceMatrix(
+            {
+                origins: [HOME_ADDRESS, endPoint],
+                destinations: [startPoint, HOME_ADDRESS],
+                travelMode: maps.TravelMode.DRIVING,
+            },
+            (result, status) => {
+                if (status === 'OK') resolve(result);
+                else reject(new Error(`DistanceMatrix failed: ${status}`));
+            }
+        );
+    });
+
+    const metersToMiles = (m) => m / 1609.34;
+    return {
+        homeToStart: metersToMiles(rows[0].elements[0].distance.value),
+        endToHome: metersToMiles(rows[1].elements[1].distance.value),
+    };
+}
+
 /**
  * Owns the ride form state and turns it into a price estimate.
  *
- * The ride request (or the manual start/destination) is normalized with
- * Gemini through the app's server function, then priced either from the
- * manual distance or from Google Maps directions, including the home legs
- * used for "My Gas Cost".
+ * The ride request (or a typed start/destination) is normalized with Gemini
+ * through the app's server function. Addresses picked from Google's
+ * suggestions skip that step. The ride is then priced either from the manual
+ * distance or from Google Maps directions, including the home legs used for
+ * "My Gas Cost".
  *
  * @param {object} options
  * @param {boolean} options.isMapsScriptLoaded Whether the Google Maps API is ready.
@@ -26,6 +51,7 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
         rideText: '',
         startPointInput: '',
         destinationInput: '',
+        pickedAddresses: [],  // chosen from Google's suggestions, so already complete
         manualDistance: '',   // NEW
         gasPrice: '3.50',
         mileage: '20',
@@ -60,10 +86,13 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
             // --------------------
             let aiResponse = { start: null, end: null, time: null };
 
+            // Only typed places, such as "airport", need the AI.
+            const isTyped = (address) => address && !inputs.pickedAddresses.includes(address);
+
             if (inputs.rideText) {
                 aiResponse = await getRideDetailsFromAI(inputs.rideText);
                 console.log("Raw response from LLM (rideText):", aiResponse);
-            } else if (inputs.startPointInput || inputs.destinationInput) {
+            } else if (isTyped(inputs.startPointInput) || isTyped(inputs.destinationInput)) {
                 const fakeSentence = `Need a ride from ${inputs.startPointInput || "somewhere"} to ${inputs.destinationInput || "somewhere"}`;
                 aiResponse = await getRideDetailsFromAI(fakeSentence);
                 console.log("Raw response from LLM (manual inputs):", aiResponse);
@@ -117,6 +146,12 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
                 throw new Error("Could not determine a valid start and end point.");
             }
 
+            // The home legs don't depend on the route, so look both up at once.
+            const homeLegsLookup = getHomeLegs(startPointText, endPointText).catch((err) => {
+                console.warn("MyGasCost calculation failed:", err);
+                return null;
+            });
+
             const geocoder = new window.google.maps.Geocoder();
             const directionsService = new window.google.maps.DirectionsService();
 
@@ -158,50 +193,14 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
             let myGasCost = null;
             let totalMilesWithHome = 0;
 
-            try {
-                const distanceService = new window.google.maps.DistanceMatrixService();
-
-                const dmResult = await new Promise((resolve, reject) => {
-                    distanceService.getDistanceMatrix(
-                        {
-                            origins: [
-                                "YOUR_HOME_ADDRESS",
-                                startPointText,
-                                endPointText,
-                            ],
-                            destinations: [
-                                startPointText,
-                                endPointText,
-                                "YOUR_HOME_ADDRESS",
-                            ],
-                            travelMode: window.google.maps.TravelMode.DRIVING,
-                        },
-                        (result, status) => {
-                            if (status === 'OK') resolve(result);
-                            else reject(new Error(`DistanceMatrix failed: ${status}`));
-                        }
-                    );
-                });
-
-                const metersToMiles = (m) => m / 1609.34;
-                const rows = dmResult.rows;
-
-                const homeToStart = metersToMiles(rows[0].elements[0].distance.value);
-                const startToEnd = distanceInMiles ;
-                const endToHome = metersToMiles(rows[2].elements[2].distance.value);
-
-                console.log(homeToStart)
-                console.log(startToEnd)
-                console.log(endToHome)
-
-                totalMilesWithHome = homeToStart + startToEnd + endToHome;
+            const homeLegs = await homeLegsLookup;
+            if (homeLegs) {
+                totalMilesWithHome = homeLegs.homeToStart + distanceInMiles + homeLegs.endToHome;
                 if (inputs.roundTripCheck) totalMilesWithHome *= 2;
 
                 myGasCost =
                     totalMilesWithHome *
                     (parseFloat(inputs.gasPrice) / parseFloat(inputs.mileage));
-            } catch (err) {
-                console.warn("MyGasCost calculation failed:", err);
             }
 
             const baseFare = 3.00;

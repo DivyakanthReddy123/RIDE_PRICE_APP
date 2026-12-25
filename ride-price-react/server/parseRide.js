@@ -66,16 +66,13 @@ const SYSTEM_PROMPT = `  "instructions": [
         " - 'merrimac': Merrimac St, Buffalo, NY 14214",
         " - 'tyler st': Tyler St, Buffalo, NY 14214",
         " - 'springville ave': 248 Springville Ave, Buffalo, NY 14226",
-        "3. Estimate the driving distance (in miles) and the one-way travel time (in minutes) between the start and end locations, based on standard driving routes and normal traffic. If the user mentions 'round trip' or 'return journey', still only calculate and return the values for one-way.",
-        "4. If any value (start, end, or time) cannot be found in the request, set that JSON value to null.",
-        "5. Output ONLY a valid JSON object with the following fields:",
+        "3. If any value (start, end, or time) cannot be found in the request, set that JSON value to null.",
+        "4. Output ONLY a valid JSON object with the following fields:",
         " - start: (official address or null)",
         " - end: (official address or null)",
         " - time: (string or null)",
-        " - estimated_distance: (number or null)",
-        " - estimated_duration: (number or null)",
         "For example, if the user says 'I need a ride from North Campus to the airport at 10:00 AM', you would return:",
-        "{"start": "University at Buffalo (North Campus)", "end": "Buffalo Niagara International Airport, 4200 Genesee St, Cheektowaga, NY 14225", "time": "10:00 AM", "estimated_distance": 12, "estimated_duration": 25}",
+        "{"start": "University at Buffalo (North Campus)", "end": "Buffalo Niagara International Airport, 4200 Genesee St, Cheektowaga, NY 14225", "time": "10:00 AM"}",
         "Always use your street-level knowledge of Buffalo/UB and the mappings provided to normalize addresses."
         ]   `;
 
@@ -124,7 +121,12 @@ async function parseRideText(text, apiKey) {
         body: JSON.stringify({
             contents: [{ parts: [{ text }] }],
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            generationConfig: { responseMimeType: "application/json" },
+            generationConfig: {
+                responseMimeType: "application/json",
+                // The model thinks before every answer by default. Reading one
+                // sentence doesn't need that, and it makes the user wait.
+                thinkingConfig: { thinkingLevel: "minimal" },
+            },
         }),
     });
 

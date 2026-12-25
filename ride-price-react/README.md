@@ -10,6 +10,7 @@ become full addresses.
 ## How it works
 
 1. The browser sends the ride request to `/api/parse-ride`, a server function.
+   Addresses picked from Google's suggestions skip this step and the next.
 2. The function asks Gemini for the pickup, drop-off and time. The Gemini key
    never reaches the browser.
 3. The browser gets the distance and route from Google Maps and calculates the
