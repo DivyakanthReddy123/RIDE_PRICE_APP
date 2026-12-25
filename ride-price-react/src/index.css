@@ -67,6 +67,13 @@
   --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -12px 22px -14px rgba(255, 255, 255, 0.6), 0 14px 32px rgba(15, 23, 42, 0.18);
   --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.3) 32%, rgba(255, 255, 255, 0.1) 62%, rgba(255, 255, 255, 0.75) 100%);
   --glass-sweep: rgba(255, 255, 255, 0.55);
+
+  /* The Calculate button's light: sky blue above, the drop-off violet below. */
+  --shine-top: #22B0F5;
+  --shine-bottom: #A55EF5;
+  --shine-halo: 0.85;
+  --shine-band: rgba(255, 255, 255, 0.62);
+  --shine-band-soft: rgba(255, 255, 255, 0.3);
 }
 
 .dark {
@@ -117,6 +124,12 @@
   --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -12px 22px -14px rgba(255, 255, 255, 0.18), 0 16px 36px rgba(0, 0, 0, 0.5);
   --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 32%, rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.35) 100%);
   --glass-sweep: rgba(255, 255, 255, 0.16);
+
+  --shine-top: #38BDF8;
+  --shine-bottom: #A55EF5;
+  --shine-halo: 0.9;
+  --shine-band: rgba(205, 228, 255, 0.32);
+  --shine-band-soft: rgba(205, 228, 255, 0.14);
 }
 
 @layer base {
@@ -532,7 +545,7 @@
 
   /* The main action: a thick, tinted glass pill. Light: sky-blue glass with a
      deeper rim, a bright inner bevel and a soft gloss, with a dark label so it
-     stays readable. Dark: deeper sky glass with a lit rim and a gleam on hover. */
+     stays readable. Dark: deeper sky glass with a lit rim. */
   .btn-pill {
     position: relative;
     isolation: isolate;
@@ -568,22 +581,12 @@
     transition-timing-function: linear(0, 0.034, 0.122, 0.242, 0.377, 0.515, 0.645, 0.762, 0.861, 0.941, 1.002, 1.046, 1.074, 1.089, 1.095, 1.092, 1.085, 1.074, 1.061, 1.048, 1.035, 1.024, 1.014, 1.007, 1.001, 0.996, 0.993, 0.992, 0.991, 0.991, 0.992, 0.993, 0.994, 0.995, 0.997, 0.998, 1), ease-out;
   }
 
-  .btn-pill > span {
+  .btn-pill-label {
     position: relative;
     z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .btn-pill:hover:not(:disabled) {
-    transform: translateY(-1px) scale(1.01);
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-      inset 0 0 0 3.5px rgba(255, 255, 255, 0.32),
-      inset 0 0 9px 3px rgba(255, 255, 255, 0.24),
-      0 16px 30px -12px rgba(14, 140, 214, 0.85),
-      0 3px 8px rgba(15, 23, 42, 0.1);
   }
 
   .btn-pill:active:not(:disabled) {
@@ -619,15 +622,6 @@
     text-shadow: 0 1px 1px rgba(0, 30, 60, 0.45);
   }
 
-  .dark .btn-pill:hover:not(:disabled) {
-    box-shadow:
-      inset 0 0 0 1px rgba(186, 230, 253, 0.16),
-      inset 0 0 0 3.5px rgba(125, 211, 252, 0.16),
-      inset 0 1px 1px rgba(255, 255, 255, 0.5),
-      inset 0 -10px 18px -12px rgba(125, 211, 252, 0.9),
-      0 16px 38px -8px rgba(14, 165, 233, 0.65);
-  }
-
   .dark .btn-pill:active:not(:disabled) {
     box-shadow:
       inset 0 0 0 1px rgba(186, 230, 253, 0.1),
@@ -650,19 +644,52 @@
     pointer-events: none;
   }
 
+  /* Shine: what lights up the main action (see useShine). --lit goes from 0 at
+     rest to 1, and everything but the band follows it. */
+  .shine {
+    --lit: 0;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .shine-halo {
+    position: absolute;
+    inset: -5px -3px;
+    z-index: -1;
+    border-radius: 999px;
+    background-image: linear-gradient(180deg, var(--shine-top) 15%, var(--shine-bottom) 85%);
+    filter: blur(15px);
+    opacity: calc(var(--lit) * var(--shine-halo));
+    transform: rotate(calc((var(--lit) - 1) * 9deg)) scale(calc(0.92 + var(--lit) * 0.08));
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+
+  .shine-band {
+    position: absolute;
+    top: -100%;
+    bottom: -100%;
+    left: 0;
+    width: 50%;
+    background-image: linear-gradient(90deg, transparent 0%, var(--shine-band-soft) 30%, var(--shine-band) 50%, var(--shine-band-soft) 70%, transparent 100%);
+    opacity: var(--lit);
+    pointer-events: none;
+  }
+
+  /* The halo shines through the dark glass. A deep core keeps the white label
+     at 4.5:1 while the edges glow. It also covers the band behind the label. */
   .dark .btn-pill::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background-image: linear-gradient(105deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0) 65%);
-    transform: translateX(-120%);
-    transition: transform 750ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    background-image: linear-gradient(180deg, transparent 0%, rgba(5, 46, 145, 0.54) 28% 72%, transparent 100%);
+    opacity: var(--lit);
     pointer-events: none;
   }
 
-  .dark .btn-pill:hover:not(:disabled)::after {
-    transform: translateX(120%);
+  .dark .shine .btn-pill-label {
+    text-shadow: 0 1px 1px rgba(0, 30, 60, 0.45), 0 0 14px rgba(205, 232, 255, calc(var(--lit) * 0.3));
   }
 }
 

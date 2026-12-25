@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { ArrowRightIcon, DropoffIcon, PickupIcon, SparkleIcon, SwapIcon } from "./icons";
+import CalculateButton from "./CalculateButton";
+import { DropoffIcon, PickupIcon, SparkleIcon, SwapIcon } from "./icons";
 
 const numberFieldClass =
     "field h-11 w-full rounded-[14px] text-base font-semibold";
@@ -238,12 +239,7 @@ function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoad
             </fieldset>
 
             {/* Submit */}
-            <button type="button" onClick={onCalculate} disabled={isLoading} className="btn-pill">
-                <span>
-                    {isLoading ? "Calculating…" : "Calculate price"}
-                    {!isLoading && <ArrowRightIcon size={18} />}
-                </span>
-            </button>
+            <CalculateButton isLoading={isLoading} onClick={onCalculate} />
         </section>
     );
 }
