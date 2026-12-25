@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { prefersReducedMotion } from '../utils/motion';
 
 const STORAGE_KEY = 'theme';
 const THEME_COLORS = { light: '#F5F7FA', dark: '#06080C' };
@@ -30,8 +31,7 @@ function applyTheme(theme) {
  * Without browser support, or with reduced motion, the theme changes at once.
  */
 function fadePage(update) {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || prefersReducedMotion) {
+    if (!document.startViewTransition || prefersReducedMotion()) {
         update();
         return;
     }
