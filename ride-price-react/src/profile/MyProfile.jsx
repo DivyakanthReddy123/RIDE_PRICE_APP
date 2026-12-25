@@ -3,14 +3,14 @@ import ProfileCard from "./ProfileCard";
 import "./ProfileCard.css";
 
 const MyProfile = () => (
-  <div className="flex justify-center items-center py-10">
+  <div className="flex justify-center items-center">
   <ProfileCard
     name=" Divyakanth "
     title=" AI Developer , NY     "
     handle="divyakanthreddy"
     status="Online"
     contactText="クリシュナ "
-    avatarUrl="/divya1.png"
+    avatarUrl="/divya1.webp"
     showUserInfo={true}
     enableTilt={true}
     enableMobileTilt={false}
