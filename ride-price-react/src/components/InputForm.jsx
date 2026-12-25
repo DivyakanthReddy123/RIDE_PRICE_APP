@@ -1,45 +1,18 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import CalculateButton from "./CalculateButton";
 import { DropoffIcon, PickupIcon, SparkleIcon, SwapIcon } from "./icons";
-
-const AUTOCOMPLETE_OPTIONS = {
-    componentRestrictions: { country: "us" }, // Restrict to US (can remove if not needed)
-    fields: ["formatted_address", "geometry", "name"],
-};
+import { usePlaceSuggestions } from "../hooks/usePlaceSuggestions";
 
 function InputForm({ inputs, setInputs, onCalculate, isLoading, isMapsScriptLoaded, className = "" }) {
-    const startInputRef = useRef(null);
-    const endInputRef = useRef(null);
-    // One Autocomplete per field; refs survive StrictMode's effect re-run.
-    const autocompleteRefs = useRef({ startPointInput: null, destinationInput: null });
-
-    // Attach Google Places Autocomplete once the Maps script (with Places) has loaded.
-    useEffect(() => {
-        const places = window.google?.maps?.places;
-        if (!isMapsScriptLoaded || !places) return;
-
-        const attach = (input, field) => {
-            if (!input || autocompleteRefs.current[field]) return;
-
-            const autocomplete = new places.Autocomplete(input, AUTOCOMPLETE_OPTIONS);
-            autocomplete.addListener("place_changed", () => {
-                const { name, formatted_address: address } = autocomplete.getPlace() ?? {};
-                if (!address) return;
-
-                // Keep the place's name: the airport fee looks for "airport" in it.
-                const picked = !name || address.includes(name) ? address : `${name}, ${address}`;
-                setInputs((prev) => ({
-                    ...prev,
-                    [field]: picked,
-                    pickedAddresses: [...prev.pickedAddresses, picked],
-                }));
-            });
-            autocompleteRefs.current[field] = autocomplete;
-        };
-
-        attach(startInputRef.current, "startPointInput");
-        attach(endInputRef.current, "destinationInput");
-    }, [isMapsScriptLoaded, setInputs]);
+    const pickAddress = (field, picked) => {
+        setInputs((prev) => ({
+            ...prev,
+            [field]: picked,
+            pickedAddresses: [...prev.pickedAddresses, picked],
+        }));
+    };
+    const startInputRef = usePlaceSuggestions(isMapsScriptLoaded, (picked) => pickAddress("startPointInput", picked));
+    const endInputRef = usePlaceSuggestions(isMapsScriptLoaded, (picked) => pickAddress("destinationInput", picked));
 
     const handleChange = (e) => {
         const { id, value } = e.target;
