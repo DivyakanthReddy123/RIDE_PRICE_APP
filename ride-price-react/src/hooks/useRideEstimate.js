@@ -11,27 +11,57 @@ function cleanAddress(addr) {
         .trim();
 }
 
-// Miles from home to the pickup, and from the drop-off back home.
-async function getHomeLegs(home, startPoint, endPoint) {
+// Asks Google Maps for the miles between places. That is quicker than asking
+// for the route, most of all when they are far apart.
+async function getDistances(origins, destinations) {
     const { maps } = window.google;
     const { rows } = await new Promise((resolve, reject) => {
         new maps.DistanceMatrixService().getDistanceMatrix(
-            {
-                origins: [home, endPoint],
-                destinations: [startPoint, home],
-                travelMode: maps.TravelMode.DRIVING,
-            },
+            { origins, destinations, travelMode: maps.TravelMode.DRIVING },
             (result, status) => {
                 if (status === 'OK') resolve(result);
                 else reject(new Error(`DistanceMatrix failed: ${status}`));
             }
         );
     });
+    return rows.map(({ elements }) => elements);
+}
+
+// The route for the map, with every bend of the road.
+function getRoute(startPoint, endPoint) {
+    return new Promise((resolve, reject) => {
+        new window.google.maps.DirectionsService().route(
+            { origin: startPoint, destination: endPoint, travelMode: 'DRIVING' },
+            (result, status) => {
+                if (status === 'OK') resolve(result);
+                else reject(new Error(`Directions request failed: ${status}`));
+            }
+        );
+    });
+}
+
+// The distance and duration of the ride. They come sooner than the route, which
+// has them too, in case that lookup fails.
+async function findRide(startPoint, endPoint, routeLookup) {
+    try {
+        const [[ride]] = await getDistances([startPoint], [endPoint]);
+        if (ride.status !== 'OK') throw new Error(`DistanceMatrix found no drive: ${ride.status}`);
+        return ride;
+    } catch (err) {
+        console.warn("Ride distance lookup failed, waiting for the route:", err);
+        const { routes } = await routeLookup;
+        return routes[0].legs[0];
+    }
+}
+
+// Miles from home to the pickup, and from the drop-off back home.
+async function getHomeLegs(home, startPoint, endPoint) {
+    const rows = await getDistances([home, endPoint], [startPoint, home]);
 
     const metersToMiles = (m) => m / 1609.34;
     return {
-        homeToStart: metersToMiles(rows[0].elements[0].distance.value),
-        endToHome: metersToMiles(rows[1].elements[1].distance.value),
+        homeToStart: metersToMiles(rows[0][0].distance.value),
+        endToHome: metersToMiles(rows[1][1].distance.value),
     };
 }
 
@@ -71,8 +101,11 @@ function getDriveFromHome(homeLegs, { rideMiles, isRoundTrip, gasCostPerMile }) 
  * The ride request (or a typed start/destination) is normalized with Gemini
  * through the app's server function. Addresses picked from Google's
  * suggestions skip that step. The ride is then priced either from the manual
- * distance or from Google Maps directions, including the drive from home and
+ * distance or from the miles on Google Maps, including the drive from home and
  * back used for "My Gas Cost". It owns the home address for that, too.
+ *
+ * The price doesn't wait for the route on the map: `results.isRoutePending` is
+ * true until `results.directionsResult` arrives.
  *
  * @param {object} options
  * @param {boolean} options.isMapsScriptLoaded Whether the Google Maps API is ready.
@@ -94,6 +127,8 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
     const [home, saveHome] = useHome();
     // Counts the lookups of the drive from home, so an older one can't overwrite a newer one.
     const homeLookupRef = useRef(0);
+    // Counts the quotes, so a slow route can't end up on a newer quote.
+    const quoteRef = useRef(0);
 
     const calculateEstimate = async () => {
         if (
@@ -114,6 +149,8 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
         setError('');
         setResults(null);
         homeLookupRef.current += 1;
+        quoteRef.current += 1;
+        const quote = quoteRef.current;
 
         try {
             // --------------------
@@ -181,38 +218,15 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
                 throw new Error("Could not determine a valid start and end point.");
             }
 
-            // The home legs don't depend on the route, so look both up at once.
+            // Look everything up at once. The price only needs the miles, so it
+            // doesn't wait for the route.
             const homeLegsLookup = findHomeLegs(home, startPointText, endPointText);
+            const routeLookup = getRoute(startPointText, endPointText);
+            routeLookup.catch(() => {}); // Dealt with once the price is out.
 
-            const geocoder = new window.google.maps.Geocoder();
-            const directionsService = new window.google.maps.DirectionsService();
-
-            const geocodePromise = (address) =>
-                new Promise((resolve, reject) => {
-                    geocoder.geocode({ address }, (results, status) => {
-                        if (status === 'OK') resolve(results[0].geometry.location);
-                        else reject(new Error(`Geocode failed: ${status}`));
-                    });
-                });
-
-            const [startCoords, endCoords] = await Promise.all([
-                geocodePromise(startPointText),
-                geocodePromise(endPointText),
-            ]);
-
-            const directionsResult = await new Promise((resolve, reject) => {
-                directionsService.route(
-                    { origin: startCoords, destination: endCoords, travelMode: 'DRIVING' },
-                    (result, status) => {
-                        if (status === 'OK') resolve(result);
-                        else reject(new Error(`Directions request failed: ${status}`));
-                    }
-                );
-            });
-
-            const leg = directionsResult.routes[0].legs[0];
-            const distanceInMiles = leg.distance.value * 0.000621371;
-            const durationInMinutes = Math.round(leg.duration.value / 60);
+            const { distance, duration } = await findRide(startPointText, endPointText, routeLookup);
+            const distanceInMiles = distance.value * 0.000621371;
+            const durationInMinutes = Math.round(duration.value / 60);
 
             const tripDistance = inputs.roundTripCheck ? distanceInMiles * 2 : distanceInMiles;
             const displayTime = inputs.roundTripCheck ? durationInMinutes * 2 : durationInMinutes;
@@ -244,7 +258,16 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
              
             console.log(tripDistance)
 
-            setResults({ rideDetails, prices, directionsResult });
+            setResults({ rideDetails, prices, directionsResult: null, isRoutePending: true });
+
+            const showRoute = (directionsResult) => {
+                if (quote !== quoteRef.current) return;
+                setResults((prev) => ({ ...prev, directionsResult, isRoutePending: false }));
+            };
+            routeLookup.then(showRoute, (err) => {
+                console.warn("Route lookup failed:", err);
+                showRoute(null);
+            });
         } catch (err) {
             setError(err.message || "An unexpected error occurred.");
             console.error(err);
@@ -257,7 +280,7 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
     // ride, and the rest of it stays. A manual distance doesn't use the home.
     const changeHome = async (address) => {
         saveHome(address);
-        if (!results?.directionsResult) return;
+        if (results?.rideDetails.rideMiles == null) return;
 
         homeLookupRef.current += 1;
         const lookup = homeLookupRef.current;

@@ -1,5 +1,6 @@
 const DRAW_MS = 1700;
 const POP_MS = 700;
+const MAX_MOVING_POINTS = 2000;
 
 // The same curve as cubic-bezier(0.65, 0, 0.35, 1).
 const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
@@ -7,11 +8,8 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 // A damped spring that goes about 10% past 1 before it settles there.
 const spring = (t) => 1 - Math.exp(-6 * t) * (Math.cos(8 * t) + 0.75 * Math.sin(8 * t));
 
-/**
- * Prepares a path to be cut at any share of its length. It goes by distance,
- * not by point, so a line grows evenly even where the points are far apart.
- */
-function createPathCutter(path) {
+// How far along the path each of its points is.
+function measurePath(path) {
     const distances = [0];
     for (let i = 1; i < path.length; i++) {
         const from = path[i - 1];
@@ -19,6 +17,33 @@ function createPathCutter(path) {
         const east = (path[i].lng() - from.lng()) * Math.cos((from.lat() * Math.PI) / 180);
         distances.push(distances[i - 1] + Math.hypot(north, east));
     }
+    return distances;
+}
+
+/**
+ * Leaves out points of a long drive, which can have more than 100,000 of them.
+ * The line moves while the whole route is on the map, and there they are too
+ * close together to see.
+ */
+function thinOut(path) {
+    if (path.length <= MAX_MOVING_POINTS) return path;
+
+    const distances = measurePath(path);
+    const gap = distances.at(-1) / MAX_MOVING_POINTS;
+    let next = 0;
+    return path.filter((_, i) => {
+        if (distances[i] < next && i < path.length - 1) return false;
+        next = distances[i] + gap;
+        return true;
+    });
+}
+
+/**
+ * Prepares a path to be cut at any share of its length. It goes by distance,
+ * not by point, so a line grows evenly even where the points are far apart.
+ */
+function createPathCutter(path) {
+    const distances = measurePath(path);
 
     return (share) => {
         const length = share * distances.at(-1);
@@ -49,7 +74,7 @@ export function createRouteDrawing(map, route, colors) {
 
     // The steps hold the exact path. `overview_path` cuts corners when zoomed in.
     const path = route.legs.flatMap((leg) => leg.steps.flatMap((step) => step.path));
-    const cutPath = createPathCutter(path);
+    const cutPath = createPathCutter(thinOut(path));
 
     const line = new Polyline({
         map,
@@ -59,9 +84,15 @@ export function createRouteDrawing(map, route, colors) {
         strokeWeight: 5,
         zIndex: 1,
     });
-    // The pins sit on a line of their own, an invisible one along the whole
-    // route, so they don't move while the visible line grows.
-    const pins = new Polyline({ map, path, clickable: false, strokeOpacity: 0, zIndex: 2 });
+    // The pins sit on a line of their own, an invisible one from end to end, so
+    // they don't move while the visible line grows.
+    const pins = new Polyline({
+        map,
+        path: [path[0], path.at(-1)],
+        clickable: false,
+        strokeOpacity: 0,
+        zIndex: 2,
+    });
 
     const pin = (radius, border, fillColor, strokeColor) => ({
         path: SymbolPath.CIRCLE,
@@ -97,7 +128,10 @@ export function createRouteDrawing(map, route, colors) {
             animate(
                 DRAW_MS,
                 (progress) => line.setPath(cutPath(easeInOut(progress))),
-                () => animate(POP_MS, (progress) => setEndPin(spring(progress)))
+                () => {
+                    line.setPath(path); // With every point again, for zooming in.
+                    animate(POP_MS, (progress) => setEndPin(spring(progress)));
+                }
             );
         },
         finish() {
