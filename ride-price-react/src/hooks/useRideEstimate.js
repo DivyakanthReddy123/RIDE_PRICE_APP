@@ -184,25 +184,11 @@ export function useRideEstimate({ isMapsScriptLoaded }) {
             // The home legs don't depend on the route, so look both up at once.
             const homeLegsLookup = findHomeLegs(home, startPointText, endPointText);
 
-            const geocoder = new window.google.maps.Geocoder();
             const directionsService = new window.google.maps.DirectionsService();
-
-            const geocodePromise = (address) =>
-                new Promise((resolve, reject) => {
-                    geocoder.geocode({ address }, (results, status) => {
-                        if (status === 'OK') resolve(results[0].geometry.location);
-                        else reject(new Error(`Geocode failed: ${status}`));
-                    });
-                });
-
-            const [startCoords, endCoords] = await Promise.all([
-                geocodePromise(startPointText),
-                geocodePromise(endPointText),
-            ]);
 
             const directionsResult = await new Promise((resolve, reject) => {
                 directionsService.route(
-                    { origin: startCoords, destination: endCoords, travelMode: 'DRIVING' },
+                    { origin: startPointText, destination: endPointText, travelMode: 'DRIVING' },
                     (result, status) => {
                         if (status === 'OK') resolve(result);
                         else reject(new Error(`Directions request failed: ${status}`));

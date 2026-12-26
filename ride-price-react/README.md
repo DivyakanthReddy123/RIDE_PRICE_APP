@@ -43,7 +43,7 @@ npm run dev
 | Variable | Used by | Notes |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Server only | Create it in [Google AI Studio](https://aistudio.google.com/apikey). Never add a `VITE_` prefix: Vite puts `VITE_` variables in the page. |
-| `VITE_GOOGLE_MAPS_API_KEY` | Browser | Visible to visitors by design. In the Google Cloud console, restrict it to your site's addresses and to these APIs: Maps JavaScript, Places, Geocoding, Directions and Distance Matrix. |
+| `VITE_GOOGLE_MAPS_API_KEY` | Browser | Visible to visitors by design. In the Google Cloud console, restrict it to your site's addresses and to these APIs: Maps JavaScript, Places, Directions and Distance Matrix. |
 
 ## Scripts
 
