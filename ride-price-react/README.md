@@ -13,8 +13,9 @@ become full addresses.
    Addresses picked from Google's suggestions skip this step and the next.
 2. The function asks Gemini for the pickup, drop-off and time. The Gemini key
    never reaches the browser.
-3. The browser gets the distance and route from Google Maps and calculates the
-   prices.
+3. The browser gets the miles from Google Maps and calculates the prices.
+4. The route on the map follows a moment later. Google needs longer for it,
+   most of all when the two places are far apart.
 
 ## Your home address
 

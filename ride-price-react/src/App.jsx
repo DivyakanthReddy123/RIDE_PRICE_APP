@@ -46,7 +46,7 @@ function App() {
                 />
 
                 {/* Only Google Maps estimates have a route; a manual distance does not. */}
-                {results?.directionsResult && (
+                {(results?.isRoutePending || results?.directionsResult) && (
                     <RouteMap
                         directions={results.directionsResult}
                         theme={theme}

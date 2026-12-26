@@ -21,7 +21,8 @@ function readRouteColors(element) {
 
 /**
  * The driving route under the form and the quote, in a glass frame. It draws
- * itself from the pickup to the drop-off the first time it is on screen.
+ * itself from the pickup to the drop-off the first time it is on screen. The
+ * price comes before the route, so the frame shimmers until `directions` is set.
  *
  * The map follows the app theme. Google Maps only takes a colour scheme when a
  * map is created, so a theme change creates a new map underneath the old one
@@ -49,6 +50,7 @@ function RouteMap({ directions, theme, className = '' }) {
         const map = new maps.Map(mapElement, {
             center: BUFFALO_NY,
             zoom: 10,
+            backgroundColor: 'transparent', // Shows the frame's tint until the map has loaded.
             mapTypeControl: false,
             streetViewControl: false,
             ...(maps.ColorScheme && {
@@ -104,10 +106,10 @@ function RouteMap({ directions, theme, className = '' }) {
     }, [directions, theme]);
 
     return (
-        <figure className={`glass @container m-0 rounded-[28px] p-2 ${className}`}>
+        <figure aria-busy={!directions} className={`glass @container m-0 rounded-[28px] p-2 ${className}`}>
             <div
                 ref={frameRef}
-                className="relative h-[clamp(220px,28.6cqw,320px)] overflow-hidden rounded-[20px] bg-[var(--field-bg)]"
+                className={`relative h-[clamp(220px,28.6cqw,320px)] overflow-hidden rounded-[20px] bg-[image:var(--input-bg)] ${directions ? '' : 'shimmer'}`}
             />
             <figcaption className="sr-only">Driving route from the pickup to the drop-off</figcaption>
         </figure>
